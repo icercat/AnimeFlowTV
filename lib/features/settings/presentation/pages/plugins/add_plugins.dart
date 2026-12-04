@@ -123,7 +123,7 @@ class _AddPluginsPageState extends ConsumerState<AddPluginsPage> {
 
       if (!mounted) return;
       final controller = TextEditingController(text: content);
-      final editedContent = await showDialog<String>(
+      final editedContent = await showSettingsDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: Text(l10n.pastePlugin),
@@ -197,7 +197,8 @@ class _AddPluginsPageState extends ConsumerState<AddPluginsPage> {
     final l10n = AppLocalizations.of(context);
     return SettingsPageBuilder(
         builder: (context) => Scaffold(
-              extendBodyBehindAppBar: true,
+              extendBodyBehindAppBar:
+                  SettingsPageBuilder.extendBodyBehindAppBar,
               appBar: SettingsAppBar(
                 title: Text(
                     _originalKey != null ? l10n.editSource : l10n.addSource),

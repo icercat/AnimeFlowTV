@@ -3,6 +3,7 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/core/cache/cache_usage_service.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/core/utils/utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -108,6 +109,12 @@ class CacheUsagePanel extends StatelessWidget {
             )),
       ],
     );
+    if (AndroidTv.active) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [caption, legend],
+      );
+    }
     // Resize only the layout wrappers; keep the chart and controls mounted.
     return LayoutBuilder(builder: (context, constraints) {
       final horizontal = constraints.maxWidth >= 760 && allowHorizontal;
@@ -148,6 +155,17 @@ class CacheUsagePanel extends StatelessWidget {
       final next = {...selected};
       checked ? next.remove(category) : next.add(category);
       onSelectionChanged(next);
+    }
+
+    if (AndroidTv.active) {
+      return CheckboxListTile(
+        key: ValueKey('cache-${category.name}'),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+        title: Text(cacheCategoryLabel(category, l10n)),
+        secondary: Text(Utils.formatBytes(bytes)),
+        value: checked,
+        onChanged: busy ? null : (_) => toggle(),
+      );
     }
 
     return InkWell(

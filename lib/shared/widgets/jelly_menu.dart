@@ -1,4 +1,5 @@
 import 'package:flutter/physics.dart';
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,6 +37,7 @@ class JellyMenu<T> extends StatefulWidget {
     this.triggerResizeDuration = Duration.zero,
     this.triggerResizeAlignment = Alignment.center,
     this.enabled = true,
+    this.useRemoteDialog = false,
     this.barrierDismissible = true,
     this.keyboardAvoidance,
     this.preferredVerticalDirection,
@@ -76,6 +78,7 @@ class JellyMenu<T> extends StatefulWidget {
 
   /// 是否允许打开菜单。
   final bool enabled;
+  final bool useRemoteDialog;
 
   /// 是否允许点按菜单外部来收起菜单。
   final bool barrierDismissible;
@@ -131,6 +134,7 @@ class _JellyMenuState<T> extends State<JellyMenu<T>>
   Size _triggerSize = Size.zero;
   Widget? _overlayTrigger;
   bool open = false;
+  bool _remoteDialogOpen = false;
   int _animationGeneration = 0;
 
   @override
@@ -163,7 +167,11 @@ class _JellyMenuState<T> extends State<JellyMenu<T>>
       widget.trigger!;
 
   void _open() {
-    if (!widget.enabled || open) return;
+    if (!widget.enabled || open || _remoteDialogOpen) return;
+    if (widget.useRemoteDialog) {
+      _openRemoteDialog();
+      return;
+    }
     if (_portal.isShowing) {
       toggle(true);
       return;
@@ -192,6 +200,35 @@ class _JellyMenuState<T> extends State<JellyMenu<T>>
     _initialOverlaySize = overlay.size;
     _portal.show();
     toggle(true);
+  }
+
+  Future<void> _openRemoteDialog() async {
+    _remoteDialogOpen = true;
+    widget.onOpenChanged?.call(true);
+    ({T selected})? result;
+    try {
+      result = await showRemoteDialog<({T selected})>(
+        context: context,
+        barrierDismissible: widget.barrierDismissible,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(widget.tooltip),
+          scrollable: true,
+          content: SizedBox(
+            width: 360,
+            child: widget.menuBuilder(
+              dialogContext,
+              (value) => Navigator.of(dialogContext).pop((selected: value)),
+            ),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        _remoteDialogOpen = false;
+        widget.onOpenChanged?.call(false);
+      }
+    }
+    if (mounted && result != null) widget.onSelected(result.selected);
   }
 
   Future<void> toggle(bool next) async {
@@ -242,7 +279,7 @@ class _JellyMenuState<T> extends State<JellyMenu<T>>
 
   @override
   void dispose() {
-    if (open) widget.onOpenChanged?.call(false);
+    if (open || _remoteDialogOpen) widget.onOpenChanged?.call(false);
     if (widget.keyboardAvoidance != null) {
       WidgetsBinding.instance.removeObserver(this);
     }
@@ -271,12 +308,19 @@ class _JellyMenuState<T> extends State<JellyMenu<T>>
           );
     final triggerControl = widget.triggerBuilder != null
         ? trigger
-        : GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: !widget.enabled,
-            onTap: _open,
-            child: trigger,
-          );
+        : widget.useRemoteDialog
+            ? TvTapTarget(
+                label: widget.tooltip,
+                borderRadius: BorderRadius.circular(24),
+                onTap: widget.enabled ? _open : null,
+                child: trigger,
+              )
+            : GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: !widget.enabled,
+                onTap: _open,
+                child: trigger,
+              );
     final target = CompositedTransformTarget(
       key: _targetKey,
       link: _link,

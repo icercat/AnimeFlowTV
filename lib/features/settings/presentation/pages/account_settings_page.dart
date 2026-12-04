@@ -38,7 +38,7 @@ class _AccountSettingsPageState extends ConsumerState<AccountSettingsPage> {
   Future<void> _changePassword() async {
     final l10n = AppLocalizations.of(context);
     final controller = ref.read(accountControllerProvider);
-    final changed = await showDialog<bool>(
+    final changed = await showSettingsDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (_) => ChangePasswordDialog(onSubmit: controller.changePassword),
@@ -50,7 +50,7 @@ class _AccountSettingsPageState extends ConsumerState<AccountSettingsPage> {
 
   Future<void> _confirmLogout() async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSettingsDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.confirmLogout),
@@ -131,7 +131,8 @@ class _AccountSettingsPageState extends ConsumerState<AccountSettingsPage> {
       removeLeft: true,
       child: SettingsPageBuilder(
           builder: (context) => Scaffold(
-                extendBodyBehindAppBar: true,
+                extendBodyBehindAppBar:
+                    SettingsPageBuilder.extendBodyBehindAppBar,
                 appBar: PreferredSize(
                   preferredSize: const Size.fromHeight(kToolbarHeight),
                   child: Consumer(
@@ -484,7 +485,7 @@ class _AccountSettingsPageState extends ConsumerState<AccountSettingsPage> {
             alignment: Alignment.centerRight,
             child: OutlinedButton.icon(
               onPressed: () async {
-                final confirmed = await showDialog<bool>(
+                final confirmed = await showSettingsDialog<bool>(
                   context: context,
                   builder: (dialogContext) => AlertDialog(
                     title: Text(l10n.confirmUnbind),

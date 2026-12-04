@@ -85,7 +85,7 @@ class _UpdatesPageState extends ConsumerState<UpdatesPage> {
         final colors = Theme.of(context).colorScheme;
         return Scaffold(
           backgroundColor: colors.surface,
-          extendBodyBehindAppBar: true,
+          extendBodyBehindAppBar: SettingsPageBuilder.extendBodyBehindAppBar,
           appBar: SettingsAppBar(
             maskColor: colors.surface,
             title: Text(l10n.projectUpdates),

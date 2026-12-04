@@ -1,3 +1,4 @@
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
 import 'dart:io';
 
@@ -117,7 +118,8 @@ class _GeneralSettingsPageState extends ConsumerState<GeneralSettingsPage> {
       removeLeft: true,
       child: SettingsPageBuilder(
           builder: (context) => Scaffold(
-                extendBodyBehindAppBar: true,
+                extendBodyBehindAppBar:
+                    SettingsPageBuilder.extendBodyBehindAppBar,
                 appBar: PreferredSize(
                   preferredSize: const Size.fromHeight(kToolbarHeight),
                   child: Consumer(
@@ -258,6 +260,7 @@ class _GeneralSettingsPageState extends ConsumerState<GeneralSettingsPage> {
   ) {
     final colors = Theme.of(context).colorScheme;
     return JellyMenu<_LanguageOption>(
+      useRemoteDialog: AndroidTv.active,
       tooltip: l10n.selectLanguageTooltip,
       triggerResizeDuration: const Duration(milliseconds: 220),
       triggerResizeAlignment: AlignmentDirectional.centerEnd,

@@ -1,3 +1,4 @@
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
 import 'package:anime_flow/core/settings/storage_key.dart';
 import 'package:anime_flow/core/settings/app_settings.dart';
@@ -58,7 +59,8 @@ class _DanmakuSettingPageState extends ConsumerState<DanmakuSettingPage> {
       removeLeft: true,
       child: SettingsPageBuilder(
           builder: (context) => Scaffold(
-                extendBodyBehindAppBar: true,
+                extendBodyBehindAppBar:
+                    SettingsPageBuilder.extendBodyBehindAppBar,
                 appBar: PreferredSize(
                   preferredSize: const Size.fromHeight(kToolbarHeight),
                   child: Consumer(
@@ -446,6 +448,7 @@ class _DanmakuSettingPageState extends ConsumerState<DanmakuSettingPage> {
   }) {
     final colors = Theme.of(context).colorScheme;
     return JellyMenu<T>(
+      useRemoteDialog: AndroidTv.active,
       tooltip: tooltip,
       trigger: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -573,7 +576,8 @@ class _DanmakuSliderState extends State<_DanmakuSlider> {
           data: SliderTheme.of(context).copyWith(trackHeight: 15),
           child: SizedBox(
             height: kMinInteractiveDimension,
-            child: Slider(
+            child: SettingsSlider(
+                child: Slider(
               padding: EdgeInsets.zero,
               value: _value,
               min: widget.min,
@@ -584,7 +588,7 @@ class _DanmakuSliderState extends State<_DanmakuSlider> {
                 setState(() => _value = value);
                 widget.onChanged(value);
               },
-            ),
+            )),
           ),
         ),
       ],

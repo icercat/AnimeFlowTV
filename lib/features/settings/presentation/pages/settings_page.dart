@@ -129,7 +129,8 @@ class SettingsMenuPage extends ConsumerWidget {
           ? const AccountSettingsPage()
           : SettingsPageBuilder(
               builder: (context) => Scaffold(
-                    extendBodyBehindAppBar: true,
+                    extendBodyBehindAppBar:
+                        SettingsPageBuilder.extendBodyBehindAppBar,
                     appBar: SettingsAppBar(
                         leading:
                             BackButton(onPressed: () => _exitSettings(context)),

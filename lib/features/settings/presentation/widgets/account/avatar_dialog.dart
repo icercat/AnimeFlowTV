@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
+import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
 import 'package:anime_flow/shared/widgets/animation_network_image.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/shared/widgets/notification_toast.dart';
 import 'package:crop_your_image/crop_your_image.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,7 +89,7 @@ class AvatarDialog extends StatelessWidget {
     BuildContext context, {
     String? currentAvatar,
   }) async {
-    final source = await showDialog<ImageSource>(
+    final source = await showSettingsDialog<ImageSource>(
       context: context,
       builder: (_) => AvatarDialog(currentAvatar: currentAvatar),
     );
@@ -104,7 +106,7 @@ class AvatarDialog extends StatelessWidget {
     }
 
     if (!context.mounted) return null;
-    return showDialog<Uint8List>(
+    return showSettingsDialog<Uint8List>(
       context: context,
       barrierDismissible: false,
       builder: (_) => AvatarCropDialog(imageData: bytes),
@@ -124,6 +126,27 @@ class AvatarCropDialog extends StatefulWidget {
 class _AvatarCropDialogState extends State<AvatarCropDialog> {
   final _cropController = CropController();
   bool _isCropping = false;
+  Rect? _imageRect;
+  Rect? _cropRect;
+
+  void _adjustCrop({Offset direction = Offset.zero, double zoom = 1}) {
+    final image = _imageRect;
+    final crop = _cropRect;
+    if (image == null || crop == null || image.isEmpty) return;
+    final size = (crop.width * zoom)
+        .clamp(image.shortestSide * .25, image.shortestSide)
+        .toDouble();
+    final center = crop.center + direction * (image.shortestSide * .06);
+    final half = size / 2;
+    _cropController.cropRect = Rect.fromCenter(
+      center: Offset(
+        center.dx.clamp(image.left + half, image.right - half).toDouble(),
+        center.dy.clamp(image.top + half, image.bottom - half).toDouble(),
+      ),
+      width: size,
+      height: size,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -131,6 +154,7 @@ class _AvatarCropDialogState extends State<AvatarCropDialog> {
     final screenSize = MediaQuery.sizeOf(context);
     final dialogWidth = screenSize.width * 0.9;
     final dialogHeight = screenSize.height * 0.8;
+    final isTv = AndroidTv.active;
 
     return Dialog(
       clipBehavior: Clip.antiAlias,
@@ -167,9 +191,10 @@ class _AvatarCropDialogState extends State<AvatarCropDialog> {
                 withCircleUi: true,
                 initialRectBuilder: InitialRectBuilder.withBuilder(
                   (viewportRect, imageRect) {
-                    final side = viewportRect.shortestSide * 0.8;
+                    final bounds = isTv ? imageRect : viewportRect;
+                    final side = bounds.shortestSide * 0.8;
                     return Rect.fromCenter(
-                      center: viewportRect.center,
+                      center: bounds.center,
                       width: side,
                       height: side,
                     );
@@ -178,8 +203,10 @@ class _AvatarCropDialogState extends State<AvatarCropDialog> {
                 baseColor: colorScheme.surfaceContainerHighest,
                 maskColor: colorScheme.scrim.withValues(alpha: 0.7),
                 progressIndicator: const CircularProgressIndicator(),
-                interactive: true,
+                interactive: !isTv,
                 fixCropRect: true,
+                onImageMoved: isTv ? (rect) => _imageRect = rect : null,
+                onMoved: isTv ? (rect, _) => _cropRect = rect : null,
                 onCropped: (result) {
                   switch (result) {
                     case CropSuccess(:final croppedImage):
@@ -196,16 +223,55 @@ class _AvatarCropDialogState extends State<AvatarCropDialog> {
                 },
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: Text(
-                '拖动和缩放图片以调整裁剪区域',
-                style: TextStyle(
-                  color: colorScheme.onSurfaceVariant,
-                  fontSize: 13,
+            if (isTv)
+              Wrap(
+                alignment: WrapAlignment.center,
+                children: [
+                  IconButton(
+                    tooltip: '向左移動裁剪框',
+                    onPressed: () =>
+                        _adjustCrop(direction: const Offset(-1, 0)),
+                    icon: const Icon(Icons.arrow_left),
+                  ),
+                  IconButton(
+                    tooltip: '向右移動裁剪框',
+                    onPressed: () => _adjustCrop(direction: const Offset(1, 0)),
+                    icon: const Icon(Icons.arrow_right),
+                  ),
+                  IconButton(
+                    tooltip: '向上移動裁剪框',
+                    onPressed: () =>
+                        _adjustCrop(direction: const Offset(0, -1)),
+                    icon: const Icon(Icons.arrow_drop_up),
+                  ),
+                  IconButton(
+                    tooltip: '向下移動裁剪框',
+                    onPressed: () => _adjustCrop(direction: const Offset(0, 1)),
+                    icon: const Icon(Icons.arrow_drop_down),
+                  ),
+                  IconButton(
+                    tooltip: '放大',
+                    onPressed: () => _adjustCrop(zoom: .85),
+                    icon: const Icon(Icons.zoom_in),
+                  ),
+                  IconButton(
+                    tooltip: '縮小',
+                    onPressed: () => _adjustCrop(zoom: 1.18),
+                    icon: const Icon(Icons.zoom_out),
+                  ),
+                ],
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: Text(
+                  '拖动和缩放图片以调整裁剪区域',
+                  style: TextStyle(
+                    color: colorScheme.onSurfaceVariant,
+                    fontSize: 13,
+                  ),
                 ),
               ),
-            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
               child: Row(

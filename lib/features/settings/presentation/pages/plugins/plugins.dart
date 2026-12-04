@@ -10,6 +10,7 @@ import 'package:anime_flow/features/source/data/repositories/source_repository.d
 import 'package:anime_flow/features/settings/presentation/pages/plugins/plugin_install_message.dart';
 import 'package:anime_flow/features/source/application/providers/source_repository_provider.dart';
 import 'package:anime_flow/core/utils/utils.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/core/logger/logger.dart';
 import 'package:anime_flow/shared/widgets/animation_network_image.dart';
 import 'package:anime_flow/shared/widgets/notification_toast.dart';
@@ -40,7 +41,7 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
 
   Future<void> deleteDataSource(String name) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSettingsDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.confirmDelete),
@@ -178,7 +179,8 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
               context: context,
               removeLeft: true,
               child: Scaffold(
-                extendBodyBehindAppBar: true,
+                extendBodyBehindAppBar:
+                    SettingsPageBuilder.extendBodyBehindAppBar,
                 appBar: PreferredSize(
                   preferredSize: const Size.fromHeight(kToolbarHeight),
                   child: Consumer(
@@ -338,18 +340,43 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
                                       onPressed: () =>
                                           deleteDataSource(data.name),
                                     ),
-                                    GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      onTap: () {},
-                                      child: ReorderableDragStartListener(
-                                        index: index,
-                                        child: const Padding(
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal: 8),
-                                          child: Icon(Icons.drag_handle),
+                                    if (AndroidTv.active) ...[
+                                      IconButton(
+                                        tooltip:
+                                            WidgetsLocalizations.of(context)
+                                                .reorderItemUp,
+                                        icon:
+                                            const Icon(Icons.keyboard_arrow_up),
+                                        onPressed: index == 0
+                                            ? null
+                                            : () =>
+                                                _onReorder(index, index - 1),
+                                      ),
+                                      IconButton(
+                                        tooltip:
+                                            WidgetsLocalizations.of(context)
+                                                .reorderItemDown,
+                                        icon: const Icon(
+                                            Icons.keyboard_arrow_down),
+                                        onPressed: index ==
+                                                dataSources.length - 1
+                                            ? null
+                                            : () =>
+                                                _onReorder(index, index + 1),
+                                      ),
+                                    ] else
+                                      GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () {},
+                                        child: ReorderableDragStartListener(
+                                          index: index,
+                                          child: const Padding(
+                                            padding: EdgeInsets.symmetric(
+                                                horizontal: 8),
+                                            child: Icon(Icons.drag_handle),
+                                          ),
                                         ),
                                       ),
-                                    ),
                                   ],
                                 ),
                               ),

@@ -1,3 +1,4 @@
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/core/crawler/item/api_rule_config.dart';
 import 'package:anime_flow/shared/widgets/jelly_menu.dart';
@@ -119,6 +120,7 @@ class PluginFormFields {
           ),
         ),
         child: JellyMenu<T>(
+          useRemoteDialog: AndroidTv.active,
           tooltip: label,
           triggerColor: Colors.transparent,
           triggerBuilder: (context, open) => TextButton(
@@ -165,9 +167,7 @@ class PluginFormFields {
                       trailingIcon: item == selected
                           ? Icon(Icons.check, size: 18, color: colors.primary)
                           : null,
-                      onPressed: item == selected
-                          ? null
-                          : () => select(item),
+                      onPressed: item == selected ? null : () => select(item),
                       child: Text(labelOf(item)),
                     ),
                 ],

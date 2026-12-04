@@ -1,3 +1,4 @@
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/core/settings/app_settings.dart';
@@ -69,6 +70,7 @@ class _PageSettingsPageState extends ConsumerState<PageSettingsPage> {
   }) {
     final colors = Theme.of(context).colorScheme;
     return JellyMenu<T>(
+      useRemoteDialog: AndroidTv.active,
       tooltip: tooltip,
       enabled: !_saving,
       triggerResizeDuration: const Duration(milliseconds: 220),
@@ -141,7 +143,8 @@ class _PageSettingsPageState extends ConsumerState<PageSettingsPage> {
       removeLeft: true,
       child: SettingsPageBuilder(
           builder: (context) => Scaffold(
-                extendBodyBehindAppBar: true,
+                extendBodyBehindAppBar:
+                    SettingsPageBuilder.extendBodyBehindAppBar,
                 appBar: SettingsAppBar(
                   title: Text(l10n.pageSettings),
                   automaticallyImplyLeading: !wide,
@@ -167,8 +170,8 @@ class _PageSettingsPageState extends ConsumerState<PageSettingsPage> {
                       title: Text(l10n.defaultCollectionCategory),
                       subtitle: Text(l10n.defaultCollectionCategoryDescription),
                       trailing: _buildSelectionMenu<CollectType>(
-                        options:
-                            CollectType.values.where((type) => type.isCollected),
+                        options: CollectType.values
+                            .where((type) => type.isCollected),
                         selected: _collectionType,
                         labelOf: collectionLabel,
                         tooltip: l10n.defaultCollectionCategory,

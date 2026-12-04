@@ -162,7 +162,8 @@ class _DownloadPluginsPageState extends ConsumerState<DownloadPluginsPage> {
         removeLeft: true,
         child: SettingsPageBuilder(
             builder: (context) => Scaffold(
-                  extendBodyBehindAppBar: true,
+                  extendBodyBehindAppBar:
+                      SettingsPageBuilder.extendBodyBehindAppBar,
                   appBar: SettingsAppBar(
                     title: Text(l10n.downloadConfig),
                   ),

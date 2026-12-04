@@ -1,4 +1,6 @@
 import 'package:anime_flow/shared/widgets/top_gradient_mask.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsPageBuilder extends StatelessWidget {
@@ -6,15 +8,53 @@ class SettingsPageBuilder extends StatelessWidget {
 
   final WidgetBuilder builder;
 
+  static bool get extendBodyBehindAppBar => !AndroidTv.active;
+
   static double topInsetOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_SettingsTopInset>()?.height ??
       0;
 
   @override
   Widget build(BuildContext context) => _SettingsTopInset(
-        height: MediaQuery.paddingOf(context).top + kToolbarHeight,
+        height: AndroidTv.active
+            ? 0
+            : MediaQuery.paddingOf(context).top + kToolbarHeight,
         child: Builder(builder: builder),
       );
+}
+
+Future<T?> showSettingsDialog<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool barrierDismissible = true,
+}) {
+  if (AndroidTv.active) {
+    return showRemoteDialog<T>(
+      context: context,
+      builder: builder,
+      barrierDismissible: barrierDismissible,
+    );
+  }
+  return showDialog<T>(
+    context: context,
+    builder: builder,
+    barrierDismissible: barrierDismissible,
+  );
+}
+
+class SettingsSlider extends StatelessWidget {
+  const SettingsSlider({super.key, required this.child});
+
+  final Slider child;
+
+  @override
+  Widget build(BuildContext context) => AndroidTv.active
+      ? MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(navigationMode: NavigationMode.directional),
+          child: child,
+        )
+      : child;
 }
 
 class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {

@@ -7,6 +7,7 @@ import 'package:anime_flow/features/settings/presentation/providers/setting_prov
 import 'package:anime_flow/shared/navigation/app_navigator_provider.dart';
 import 'package:anime_flow/core/utils/system_util.dart';
 import 'package:anime_flow/shared/widgets/theme_preview.dart';
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
@@ -29,7 +30,8 @@ class _ThemePageState extends State<ThemePage> {
               context: context,
               removeLeft: true,
               child: Scaffold(
-                extendBodyBehindAppBar: true,
+                extendBodyBehindAppBar:
+                    SettingsPageBuilder.extendBodyBehindAppBar,
                 appBar: PreferredSize(
                   preferredSize: const Size.fromHeight(kToolbarHeight),
                   child: Consumer(
@@ -71,9 +73,11 @@ class _ThemePageState extends State<ThemePage> {
                                 child: glassPanel(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 8, vertical: 10),
-                                  child: Row(
+                                  child: Wrap(
+                                    spacing: 5,
+                                    runSpacing: 5,
                                     children: [
-                                      GestureDetector(
+                                      TvTapTarget(
                                         onTap: () => themeNotifier
                                             .setThemeMode(ThemeMode.dark),
                                         child: ThemePreviewCard(
@@ -89,8 +93,7 @@ class _ThemePageState extends State<ThemePage> {
                                               ThemeMode.dark,
                                         ),
                                       ),
-                                      const SizedBox(width: 5),
-                                      GestureDetector(
+                                      TvTapTarget(
                                         onTap: () => themeNotifier
                                             .setThemeMode(ThemeMode.light),
                                         child: ThemePreviewCard(
@@ -105,8 +108,7 @@ class _ThemePageState extends State<ThemePage> {
                                               ThemeMode.light,
                                         ),
                                       ),
-                                      const SizedBox(width: 5),
-                                      GestureDetector(
+                                      TvTapTarget(
                                         onTap: () => themeNotifier
                                             .setThemeMode(ThemeMode.system),
                                         child: ThemePreviewCard(
@@ -160,7 +162,7 @@ class _ThemePageState extends State<ThemePage> {
                                       ThemeNotifier.themeColors[index];
                                   final color = themeColorData.color;
                                   final isSelected = index == selectedIndex;
-                                  return GestureDetector(
+                                  return TvTapTarget(
                                     onTap: () =>
                                         themeNotifier.setSeedColor(color),
                                     child: SizedBox(

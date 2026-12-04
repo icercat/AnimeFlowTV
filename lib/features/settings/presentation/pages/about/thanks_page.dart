@@ -65,7 +65,8 @@ class ThanksPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return SettingsPageBuilder(
         builder: (context) => Scaffold(
-              extendBodyBehindAppBar: true,
+              extendBodyBehindAppBar:
+                  SettingsPageBuilder.extendBodyBehindAppBar,
               appBar: SettingsAppBar(
                 title: Text(l10n.thanks),
               ),

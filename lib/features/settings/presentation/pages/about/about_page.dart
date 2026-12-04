@@ -64,7 +64,8 @@ class _AboutSettingsPageState extends State<AboutSettingsPage> {
       removeLeft: true,
       child: SettingsPageBuilder(
           builder: (context) => Scaffold(
-                extendBodyBehindAppBar: true,
+                extendBodyBehindAppBar:
+                    SettingsPageBuilder.extendBodyBehindAppBar,
                 appBar: PreferredSize(
                   preferredSize: const Size.fromHeight(kToolbarHeight),
                   child: Consumer(

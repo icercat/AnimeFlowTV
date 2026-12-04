@@ -6,6 +6,7 @@ import 'package:anime_flow/features/settings/presentation/widgets/account/user_a
 import 'package:anime_flow/features/user/user_api.dart';
 import 'package:anime_flow/core/utils/format_time_util.dart';
 import 'package:anime_flow/shared/widgets/animation_network_image.dart';
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/shared/widgets/notification_toast.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -321,8 +322,10 @@ class _BackgroundGridSectionState extends ConsumerState<BackgroundGridSection>
                           itemBuilder: (context, index) {
                             final item = list[index];
                             final isSelected = item.id == selectedId;
-                            return GestureDetector(
-                              onTap: () => _selectBackground(item.id),
+                            return TvTapTarget(
+                              onTap: _loadingItemId == null
+                                  ? () => _selectBackground(item.id)
+                                  : null,
                               child: Container(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(8),

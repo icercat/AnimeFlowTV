@@ -1,3 +1,4 @@
+import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
 import 'package:go_router/go_router.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/core/network/clients/flow_client.dart';
@@ -93,7 +94,7 @@ class _BangumiCollectionSyncSectionState
   }
 
   Future<void> _resolveConflicts(int taskId) async {
-    await showDialog<void>(
+    await showSettingsDialog<void>(
         context: context,
         builder: (_) => CollectionConflictsDialog(taskId: taskId));
     if (mounted) await _refreshStatus();

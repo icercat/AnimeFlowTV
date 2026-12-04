@@ -46,7 +46,8 @@ class _DownloadSettingsPageState extends ConsumerState<DownloadSettingsPage> {
       removeLeft: true,
       child: SettingsPageBuilder(
           builder: (context) => Scaffold(
-                extendBodyBehindAppBar: true,
+                extendBodyBehindAppBar:
+                    SettingsPageBuilder.extendBodyBehindAppBar,
                 appBar: PreferredSize(
                   preferredSize: const Size.fromHeight(kToolbarHeight),
                   child: Consumer(
@@ -242,14 +243,15 @@ class _DownloadSettingsPageState extends ConsumerState<DownloadSettingsPage> {
               ),
             ],
           ),
-          Slider(
+          SettingsSlider(
+              child: Slider(
             value: value.toDouble(),
             min: 1,
             max: maxValue.toDouble(),
             divisions: maxValue - 1,
             label: '$value',
             onChanged: (selected) => onChanged(selected.round()),
-          ),
+          )),
         ],
       ),
     );

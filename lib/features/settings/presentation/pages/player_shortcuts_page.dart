@@ -101,7 +101,7 @@ class _PlayerShortcutsPageState extends ConsumerState<PlayerShortcutsPage> {
     setState(() => _capturing = null);
     final backward = action == PlayerShortcutAction.seekBackward;
     final l10n = AppLocalizations.of(context);
-    final seconds = await showDialog<int>(
+    final seconds = await showSettingsDialog<int>(
       context: context,
       builder: (_) => _SeekDurationDialog(
         title: backward
@@ -128,7 +128,7 @@ class _PlayerShortcutsPageState extends ConsumerState<PlayerShortcutsPage> {
   Future<void> _editSpeedStep() async {
     setState(() => _capturing = null);
     final l10n = AppLocalizations.of(context);
-    final step = await showDialog<double>(
+    final step = await showSettingsDialog<double>(
       context: context,
       builder: (context) => SimpleDialog(
         title: Text(l10n.playerShortcutSpeedStep),
@@ -177,7 +177,8 @@ class _PlayerShortcutsPageState extends ConsumerState<PlayerShortcutsPage> {
     };
     return SettingsPageBuilder(
         builder: (context) => Scaffold(
-              extendBodyBehindAppBar: true,
+              extendBodyBehindAppBar:
+                  SettingsPageBuilder.extendBodyBehindAppBar,
               appBar: SettingsAppBar(
                 title: Text(l10n.playerShortcuts),
                 automaticallyImplyLeading: !isWideScreen,

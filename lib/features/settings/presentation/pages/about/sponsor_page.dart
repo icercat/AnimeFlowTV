@@ -123,7 +123,8 @@ class SponsorPage extends StatelessWidget {
     final topPadding = paddingOf.top + kToolbarHeight;
     return SettingsPageBuilder(
         builder: (context) => Scaffold(
-              extendBodyBehindAppBar: true,
+              extendBodyBehindAppBar:
+                  SettingsPageBuilder.extendBodyBehindAppBar,
               appBar: SettingsAppBar(
                 title: Text(l10n.sponsor),
               ),

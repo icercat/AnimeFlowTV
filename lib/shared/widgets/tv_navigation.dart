@@ -43,6 +43,10 @@ class TvFocusZone extends StatelessWidget {
     final exit = exits[direction];
     if (direction == null || exit == null) return KeyEventResult.ignored;
     final current = FocusManager.instance.primaryFocus;
+    if (current?.context?.findAncestorWidgetOfExactType<EditableText>() !=
+        null) {
+      return KeyEventResult.ignored;
+    }
     if (directExits.contains(direction) ||
         current == null ||
         !current.focusInDirection(direction)) {

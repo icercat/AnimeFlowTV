@@ -19,16 +19,27 @@ class MyApp extends StatelessWidget {
 
   ThemeData _themeForDevice(ThemeData theme) {
     if (!AndroidTv.active) return theme;
+    final focusBorder = ButtonStyle(
+      side: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.focused)
+              ? BorderSide(color: theme.colorScheme.tertiary, width: 3)
+              : null),
+    );
+    ButtonStyle withFocus(ButtonStyle? base) =>
+        (base ?? const ButtonStyle()).merge(focusBorder);
     return theme.copyWith(
       focusColor: theme.colorScheme.primary.withValues(alpha: 0.35),
       iconButtonTheme: IconButtonThemeData(
-        style: ButtonStyle(
-          side: WidgetStateProperty.resolveWith((states) =>
-              states.contains(WidgetState.focused)
-                  ? BorderSide(color: theme.colorScheme.primary, width: 3)
-                  : BorderSide.none),
-        ),
+        style: withFocus(theme.iconButtonTheme.style),
       ),
+      textButtonTheme:
+          TextButtonThemeData(style: withFocus(theme.textButtonTheme.style)),
+      filledButtonTheme: FilledButtonThemeData(
+          style: withFocus(theme.filledButtonTheme.style)),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+          style: withFocus(theme.outlinedButtonTheme.style)),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+          style: withFocus(theme.elevatedButtonTheme.style)),
     );
   }
 

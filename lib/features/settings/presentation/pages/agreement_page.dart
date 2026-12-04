@@ -49,7 +49,8 @@ class _AgreementPageState extends State<AgreementPage> {
 
     return SettingsPageBuilder(
         builder: (context) => Scaffold(
-              extendBodyBehindAppBar: true,
+              extendBodyBehindAppBar:
+                  SettingsPageBuilder.extendBodyBehindAppBar,
               appBar: SettingsAppBar(
                 title: Text(l10n.openSourceLicense),
               ),

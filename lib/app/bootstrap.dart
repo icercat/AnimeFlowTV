@@ -35,6 +35,10 @@ import 'package:window_manager/window_manager.dart';
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AndroidTv.initialize();
+  if (AndroidTv.active) {
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTraditional;
+  }
   registerEchHttpLicenses();
   initializeErrorLogging();
   MediaKit.ensureInitialized();

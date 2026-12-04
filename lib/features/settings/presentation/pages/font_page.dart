@@ -131,7 +131,7 @@ class _FontSettingsPageState extends ConsumerState<FontSettingsPage> {
 
     return SettingsPageBuilder(
       builder: (context) => Scaffold(
-        extendBodyBehindAppBar: true,
+        extendBodyBehindAppBar: SettingsPageBuilder.extendBodyBehindAppBar,
         appBar: SettingsAppBar(
           title: Text(l10n.fontLibrary),
           actions: [
@@ -626,7 +626,7 @@ class _FontDeleteConfirm {
     required String fontName,
     required bool isSelected,
   }) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSettingsDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(AppLocalizations.of(ctx).deleteFont),

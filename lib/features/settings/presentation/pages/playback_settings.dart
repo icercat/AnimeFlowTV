@@ -1,3 +1,4 @@
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/features/play/presentation/providers/play_dependencies.dart';
 import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
 import 'package:anime_flow/features/play/presentation/extensions/player_kernel_localization.dart';
@@ -66,7 +67,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage> {
       child: SettingsPageBuilder(
         builder: (context) => Scaffold(
           backgroundColor: theme.scaffoldBackgroundColor,
-          extendBodyBehindAppBar: true,
+          extendBodyBehindAppBar: SettingsPageBuilder.extendBodyBehindAppBar,
           appBar: PreferredSize(
             preferredSize: const Size.fromHeight(kToolbarHeight),
             child: Consumer(
@@ -236,7 +237,8 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage> {
                       ),
                       SliderTheme(
                         data: SliderTheme.of(context).copyWith(trackHeight: 15),
-                        child: Slider(
+                        child: SettingsSlider(
+                            child: Slider(
                           value: _fastForwardSpeed,
                           min: 1.0,
                           max: 5.0,
@@ -249,7 +251,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage> {
                                   _fastForwardSpeed);
                             });
                           },
-                        ),
+                        )),
                       ),
                       DefaultTextStyle.merge(
                         style: TextStyle(
@@ -275,6 +277,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage> {
   Widget _buildPlayerKernelMenu(AppLocalizations l10n) {
     final kernels = ref.read(playbackPlatformProvider).availableKernels;
     return JellyMenu<PlayerKernel>(
+      useRemoteDialog: AndroidTv.active,
       tooltip: l10n.selectPlayerKernel,
       triggerResizeDuration: const Duration(milliseconds: 220),
       triggerBuilder: (context, open) => TextButton(

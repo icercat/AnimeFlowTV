@@ -102,7 +102,7 @@ class _ErrorLogsPageState extends State<ErrorLogsPage> {
   }
 
   Future<void> _clearLogs(AppLocalizations l10n) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSettingsDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.errorLogsClear),
@@ -175,7 +175,8 @@ class _ErrorLogsPageState extends State<ErrorLogsPage> {
                   context: context,
                   removeLeft: true,
                   child: Scaffold(
-                    extendBodyBehindAppBar: true,
+                    extendBodyBehindAppBar:
+                        SettingsPageBuilder.extendBodyBehindAppBar,
                     appBar: SettingsAppBar(
                       title: Text(l10n.errorLogs),
                       automaticallyImplyLeading: !isWideScreen,
