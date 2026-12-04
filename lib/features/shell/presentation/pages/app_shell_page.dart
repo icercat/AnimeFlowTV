@@ -1,4 +1,5 @@
 import 'package:anime_flow/features/shell/presentation/widgets/shell_navigation_tabs.dart';
+import 'package:anime_flow/features/shell/presentation/widgets/android_tv_shell.dart';
 import 'package:anime_flow/features/shell/presentation/widgets/shell_navigation_rail.dart';
 import 'package:anime_flow/features/shell/presentation/widgets/shell_bottom_navigation.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
@@ -28,8 +29,15 @@ class AppShellPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AndroidTv.active) {
+      return AndroidTvShell(
+        child: navigationShell,
+        selectedIndex: navigationShell.currentIndex,
+        onSelected: navigationShell.goBranch,
+      );
+    }
     return LayoutBuilder(builder: (context, constraints) {
-      final isDesktop = AndroidTv.active || constraints.maxWidth >= 640;
+      final isDesktop = constraints.maxWidth >= 640;
       final colorScheme = Theme.of(context).colorScheme;
       final l10n = AppLocalizations.of(context);
       final tabs = shellNavigationTabs(l10n);

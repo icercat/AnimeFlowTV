@@ -1,6 +1,8 @@
 import 'dart:io' show Platform;
 
 import 'package:anime_flow/features/shell/presentation/widgets/android_exit_scope.dart';
+import 'package:anime_flow/features/shell/presentation/widgets/android_tv_shell.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/core/settings/app_settings.dart';
 import 'package:anime_flow/core/settings/startup_page.dart';
 import 'package:anime_flow/features/anime_info/presentation/pages/anime_info_page.dart';
@@ -469,5 +471,27 @@ final GoRouter appRouter = GoRouter(
     }
     return null;
   },
-  routes: [...$appRoutes, ...settings.$appRoutes],
+  routes: [
+    ...$appRoutes,
+    if (AndroidTv.active)
+      ShellRoute(
+        routes: settings.$appRoutes,
+        builder: (context, state, child) => AndroidTvShell(
+          selectedIndex: null,
+          onSelected: (index) {
+            switch (index) {
+              case 0:
+                const RecommendRoute().go(context);
+              case 1:
+                const RankingRoute().go(context);
+              default:
+                const UserRoute().go(context);
+            }
+          },
+          child: child,
+        ),
+      )
+    else
+      ...settings.$appRoutes,
+  ],
 );

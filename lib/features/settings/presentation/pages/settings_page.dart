@@ -4,11 +4,13 @@ import 'package:anime_flow/shared/navigation/app_navigator_provider.dart';
 import 'package:anime_flow/shared/navigation/settings_destination.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/core/utils/system_util.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/features/settings/presentation/pages/account_settings_page.dart';
 import 'package:anime_flow/features/settings/presentation/providers/setting_provider.dart';
 import 'package:anime_flow/features/user/user_api.dart';
 import 'package:anime_flow/shared/widgets/animation_network_image.dart';
 import 'package:anime_flow/shared/widgets/glass_capsule.dart';
+import 'package:anime_flow/shared/widgets/tv_navigation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -54,15 +56,66 @@ class _SettingsLayout extends StatelessWidget {
         // Keep the route navigator at the same position in both layouts.
         child: Scaffold(
           resizeToAvoidBottomInset: false,
-          body: Row(children: [
-            SizedBox(
-                width: wide ? 250 : 0,
-                child: wide
-                    ? _SettingsMenu(location: location, wide: true)
-                    : null),
-            Expanded(child: child),
-          ]),
+          body: AndroidTv.active && wide
+              ? _TvSettingsColumns(
+                  menu: _SettingsMenu(location: location, wide: true),
+                  details: child,
+                )
+              : Row(children: [
+                  SizedBox(
+                      width: wide ? 250 : 0,
+                      child: wide
+                          ? _SettingsMenu(location: location, wide: true)
+                          : null),
+                  Expanded(child: child),
+                ]),
         ),
+      );
+}
+
+class _TvSettingsColumns extends StatefulWidget {
+  const _TvSettingsColumns({required this.menu, required this.details});
+
+  final Widget menu;
+  final Widget details;
+
+  @override
+  State<_TvSettingsColumns> createState() => _TvSettingsColumnsState();
+}
+
+class _TvSettingsColumnsState extends State<_TvSettingsColumns> {
+  final _menu = FocusScopeNode(debugLabel: 'TV settings categories');
+  final _details = FocusScopeNode(debugLabel: 'TV settings details');
+
+  @override
+  void dispose() {
+    _menu.dispose();
+    _details.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          SizedBox(
+            width: 206,
+            child: TvFocusZone(
+              node: _menu,
+              exits: {
+                TraversalDirection.right: () => TvFocusZone.focus(_details)
+              },
+              directExits: const {TraversalDirection.right},
+              child: widget.menu,
+            ),
+          ),
+          Expanded(
+            child: TvFocusZone(
+              node: _details,
+              exits: {TraversalDirection.left: () => TvFocusZone.focus(_menu)},
+              child: widget.details,
+            ),
+          ),
+        ],
       );
 }
 
@@ -266,6 +319,10 @@ class _SettingsMenu extends ConsumerWidget {
     final tiles = [
       for (final item in category.items)
         ListTile(
+          focusNode: AndroidTv.active &&
+                  item.destination == SettingsDestination.account
+              ? TvContentEntry.of(context)
+              : null,
           shape: wide ? const StadiumBorder() : null,
           selected: wide && _category(currentDestination) == item.destination,
           selectedTileColor: indicatorColor,

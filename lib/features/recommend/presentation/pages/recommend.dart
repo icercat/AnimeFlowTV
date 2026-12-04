@@ -1,4 +1,5 @@
 import 'package:anime_flow/app/localization/app_localizations.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/shared/widgets/glass_capsule.dart';
 import 'package:anime_flow/shared/widgets/glass_tab_bar.dart';
 import 'package:anime_flow/features/recommend/presentation/widgets/anime/anime_view.dart';
@@ -9,6 +10,7 @@ import 'package:anime_flow/shared/navigation/args/wallpaper_detail_args.dart';
 import 'package:anime_flow/shared/navigation/app_navigator_provider.dart';
 import 'package:anime_flow/shared/widgets/top_occlusion.dart';
 import 'package:anime_flow/shared/widgets/top_gradient_mask.dart';
+import 'package:anime_flow/shared/widgets/tv_navigation.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RecommendPage extends StatefulWidget {
@@ -23,6 +25,8 @@ class RecommendPage extends StatefulWidget {
 class _RecommendPageState extends State<RecommendPage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  final _tvHeader = FocusScopeNode(debugLabel: 'TV home controls');
+  final _tvBrowse = FocusScopeNode(debugLabel: 'TV home results');
 
   @override
   void initState() {
@@ -33,6 +37,8 @@ class _RecommendPageState extends State<RecommendPage>
   @override
   void dispose() {
     _tabController.dispose();
+    _tvHeader.dispose();
+    _tvBrowse.dispose();
     super.dispose();
   }
 
@@ -56,6 +62,9 @@ class _RecommendPageState extends State<RecommendPage>
     ValueChanged<WallpaperDetailArgs> onOpenWallpaper,
   ) {
     final l10n = AppLocalizations.of(context);
+    if (AndroidTv.active) {
+      return _buildTvPage(context, l10n, onOpenWallpaper);
+    }
     final colorScheme = Theme.of(context).colorScheme;
     final glassHeaderHeight =
         MediaQuery.paddingOf(context).top + kToolbarHeight;
@@ -136,16 +145,7 @@ class _RecommendPageState extends State<RecommendPage>
             Positioned.fill(
               child: TopOcclusionScope(
                 height: glassHeaderHeight + GlassTabBar.height,
-                child: TabBarView(
-                  controller: _tabController,
-                  children: [
-                    const AnimeView(),
-                    CommunityView(
-                      active: widget.active && _tabController.index == 1,
-                    ),
-                    WallpaperView(onOpen: onOpenWallpaper),
-                  ],
-                ),
+                child: _buildTabView(onOpenWallpaper),
               ),
             ),
             Positioned(
@@ -170,4 +170,79 @@ class _RecommendPageState extends State<RecommendPage>
       ),
     );
   }
+
+  Widget _buildTvPage(
+    BuildContext context,
+    AppLocalizations l10n,
+    ValueChanged<WallpaperDetailArgs> onOpenWallpaper,
+  ) {
+    final navigator = appNavigatorOf(context);
+    final labels = [l10n.anime, l10n.community, l10n.wallpapers];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TvFocusZone(
+          node: _tvHeader,
+          exits: {TraversalDirection.down: () => TvFocusZone.focus(_tvBrowse)},
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: TvNavigationButton(
+                      focusNode: TvContentEntry.of(context),
+                      label: l10n.searchAnimeHint,
+                      icon: Icons.search,
+                      alignment: Alignment.centerLeft,
+                      onPressed: () => navigator.openSearch<void>(),
+                    ),
+                  ),
+                  TvNavigationButton(
+                    label: l10n.downloadsTitle,
+                    icon: Icons.cloud_download_outlined,
+                    onPressed: () => navigator.openDownload<void>(),
+                  ),
+                  TvNavigationButton(
+                    label: l10n.playbackHistory,
+                    icon: Icons.history,
+                    onPressed: () => navigator.openPlayRecord<void>(),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  for (final (index, label) in labels.indexed)
+                    TvNavigationButton(
+                      label: label,
+                      selected: index == _tabController.index,
+                      onPressed: () => _tabController.animateTo(index),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 14),
+        Expanded(
+          child: TvFocusZone(
+            node: _tvBrowse,
+            exits: {TraversalDirection.up: () => TvFocusZone.focus(_tvHeader)},
+            child: _buildTabView(onOpenWallpaper),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTabView(ValueChanged<WallpaperDetailArgs> onOpenWallpaper) =>
+      TabBarView(
+        controller: _tabController,
+        physics: AndroidTv.active ? const NeverScrollableScrollPhysics() : null,
+        children: [
+          const AnimeView(),
+          CommunityView(active: widget.active && _tabController.index == 1),
+          WallpaperView(onOpen: onOpenWallpaper),
+        ],
+      );
 }
