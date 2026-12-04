@@ -1,4 +1,5 @@
 import 'package:anime_flow/features/play/domain/playback_device.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/features/play/presentation/providers/play_dependencies.dart';
 import 'dart:async';
 import 'dart:typed_data';
@@ -95,6 +96,7 @@ class VideoUiNotifier extends _$VideoUiNotifier {
   Timer? _batteryUpdateTimer;
   Timer? _screenshotPreviewTimer;
   StreamSubscription<bool>? _chargingSubscription;
+  bool _tvControlsFocused = false;
   late PlaybackDevice _device;
 
   double _originalBrightness = 0.5;
@@ -112,6 +114,8 @@ class VideoUiNotifier extends _$VideoUiNotifier {
     ref.onDispose(_dispose);
     final initialState = VideoUiState(
       currentTime: _device.clockTime(),
+      isFullscreen: AndroidTv.active,
+      isShowControlsUi: !AndroidTv.active,
     );
     state = initialState;
     // 展示层根据播放状态维护加载提示，业务会话不再持有 UI 操作接口。
@@ -122,7 +126,7 @@ class VideoUiNotifier extends _$VideoUiNotifier {
           _syncPlaybackIndicator(previous?.phase, next.phase, next.buffering),
       fireImmediately: true,
     );
-    hideControlsUi(duration: _controlsAutoHideDelay);
+    if (!AndroidTv.active) hideControlsUi(duration: _controlsAutoHideDelay);
     unawaited(_initializeRuntimeState(revision));
     return state;
   }
@@ -325,9 +329,20 @@ class VideoUiNotifier extends _$VideoUiNotifier {
   void hideControlsUi({Duration? duration}) {
     _controlsUiTimer?.cancel();
     if (duration != null && duration > Duration.zero) {
+      if (_tvControlsFocused) return;
       _controlsUiTimer = Timer(duration, hideControlsUi);
     } else if (state.isShowControlsUi) {
       state = state.copyWith(isShowControlsUi: false);
+    }
+  }
+
+  void setTvControlsFocused(bool focused) {
+    if (_tvControlsFocused == focused) return;
+    _tvControlsFocused = focused;
+    if (focused) {
+      cancelUiTimer();
+    } else if (state.isShowControlsUi) {
+      hideControlsUi(duration: _controlsAutoHideDelay);
     }
   }
 

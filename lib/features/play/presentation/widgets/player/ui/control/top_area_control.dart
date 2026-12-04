@@ -5,6 +5,7 @@ import 'package:anime_flow/features/auth/auth_api.dart';
 import 'package:anime_flow/features/play/presentation/providers/play_session_provider.dart';
 import 'package:anime_flow/features/play/presentation/providers/playback_info_provider.dart';
 import 'package:anime_flow/core/constants/assets_path_constants.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/features/play/presentation/providers/play_dependencies.dart';
 import 'package:anime_flow/core/network/core/flow_response.dart';
 import 'package:anime_flow/core/network_speed/network_speed_provider.dart';
@@ -43,7 +44,9 @@ import 'package:riverpod_annotation/experimental/scope.dart';
   VideoSourceNotifier,
 ])
 class TopAreaControl extends ConsumerStatefulWidget {
-  const TopAreaControl({super.key});
+  const TopAreaControl({super.key, this.tvSourceButtonFocus});
+
+  final FocusNode? tvSourceButtonFocus;
 
   @override
   ConsumerState<TopAreaControl> createState() => _TopAreaControlState();
@@ -110,7 +113,10 @@ class _TopAreaControlState extends ConsumerState<TopAreaControl> {
                 ignoring: !isShowControlsUi,
                 child: ExcludeSemantics(
                   excluding: !isShowControlsUi,
-                  child: child,
+                  child: ExcludeFocus(
+                    excluding: !isShowControlsUi,
+                    child: child!,
+                  ),
                 ),
               ),
             ),
@@ -147,20 +153,22 @@ class _TopAreaControlState extends ConsumerState<TopAreaControl> {
                   Expanded(
                     child: Row(
                       children: [
-                        IconButton(
-                          tooltip: fullscreen ? l10n.exitFullscreen : l10n.back,
-                          onPressed: () {
-                            if (fullscreen) {
-                              videoUiStateController.exitFullScreen();
-                            } else {
-                              context.pop();
-                            }
-                          },
-                          icon: const Icon(
-                            Icons.arrow_back_outlined,
-                            color: Colors.white,
+                        if (!AndroidTv.active)
+                          IconButton(
+                            tooltip:
+                                fullscreen ? l10n.exitFullscreen : l10n.back,
+                            onPressed: () {
+                              if (fullscreen) {
+                                videoUiStateController.exitFullScreen();
+                              } else {
+                                context.pop();
+                              }
+                            },
+                            icon: const Icon(
+                              Icons.arrow_back_outlined,
+                              color: Colors.white,
+                            ),
                           ),
-                        ),
                         const SizedBox(width: 5),
                         if (ref.read(playbackDeviceProvider).isDesktop ||
                             fullscreen)
@@ -375,6 +383,8 @@ class _TopAreaControlState extends ConsumerState<TopAreaControl> {
                                 final subjectName = ref.watch(playExtraProvider
                                     .select((e) => e.playExtra.subjectName));
                                 return IconButton(
+                                  focusNode: widget.tvSourceButtonFocus,
+                                  tooltip: l10n.videoSource,
                                   padding: const EdgeInsets.all(0),
                                   onPressed: () {
                                     showPlayerSettingsSheet(

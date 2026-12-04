@@ -356,36 +356,38 @@ class _VideoSourceDialogState extends State<VideoSourceDialog> {
               itemCount: dataSource.length,
               itemBuilder: (context, index) {
                 final data = dataSource[index];
-                return GestureDetector(
-                  onTap: () => _setSelectedWebsite(index),
-                  child: Container(
-                    margin: const EdgeInsets.only(right: 12),
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: _controlBackgroundColor,
+                return Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Material(
+                    color: _controlBackgroundColor,
+                    shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: selectedIndex == index
-                            ? colorScheme.primary
-                            : Colors.transparent,
-                        width: 2,
-                      ),
+                      side: selectedIndex == index
+                          ? BorderSide(color: colorScheme.primary, width: 2)
+                          : BorderSide.none,
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (data.websiteIcon.trim().isEmpty)
-                          const Icon(Icons.public, size: 24)
-                        else
-                          ClipOval(
-                            child: AnimationNetworkImage(
-                              width: 24,
-                              height: 24,
-                              url: data.websiteIcon,
-                            ),
-                          ),
-                        _buildWebsiteStatusIcon(data, colorScheme),
-                      ],
+                    child: InkWell(
+                      onTap: () => _setSelectedWebsite(index),
+                      borderRadius: BorderRadius.circular(12),
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (data.websiteIcon.trim().isEmpty)
+                              const Icon(Icons.public, size: 24)
+                            else
+                              ClipOval(
+                                child: AnimationNetworkImage(
+                                  width: 24,
+                                  height: 24,
+                                  url: data.websiteIcon,
+                                ),
+                              ),
+                            _buildWebsiteStatusIcon(data, colorScheme),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 );

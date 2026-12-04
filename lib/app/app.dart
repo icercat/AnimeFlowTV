@@ -10,11 +10,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:anime_flow/shared/widgets/windows_title_bar.dart';
 import 'package:anime_flow/app/app_version.dart';
 import 'package:anime_flow/core/constants/assets_path_constants.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/features/user/presentation/widgets/collection_sync_lifecycle.dart';
 import 'package:anime_flow/features/auth/presentation/widgets/oauth_notice_listener.dart';
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
+
+  ThemeData _themeForDevice(ThemeData theme) {
+    if (!AndroidTv.active) return theme;
+    return theme.copyWith(
+      focusColor: theme.colorScheme.primary.withValues(alpha: 0.35),
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(
+          side: WidgetStateProperty.resolveWith((states) =>
+              states.contains(WidgetState.focused)
+                  ? BorderSide(color: theme.colorScheme.primary, width: 3)
+                  : BorderSide.none),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,16 +43,21 @@ class MyApp extends StatelessWidget {
           key: ValueKey(fontFamily),
           // debugShowCheckedModeBanner: false,
           routerConfig: appRouter,
-          theme: buildLightTheme(themeState.seedColor, fontFamily: fontFamily),
-          darkTheme:
-              buildDarkTheme(themeState.seedColor, fontFamily: fontFamily),
+          theme: _themeForDevice(
+            buildLightTheme(themeState.seedColor, fontFamily: fontFamily),
+          ),
+          darkTheme: _themeForDevice(
+            buildDarkTheme(themeState.seedColor, fontFamily: fontFamily),
+          ),
           themeMode: themeState.themeMode,
           locale: locale,
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) {
             var body = BotToastInit()(context, child);
-            body = AppVersionUpdateListener(child: body);
+            if (!Platform.isAndroid) {
+              body = AppVersionUpdateListener(child: body);
+            }
             body = CollectionSyncLifecycle(child: body);
             body = OAuthNoticeListener(child: body);
             if (Platform.isWindows) {

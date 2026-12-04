@@ -1,4 +1,5 @@
 import 'package:anime_flow/app/localization/app_localizations.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/features/shell/presentation/models/tab_item.dart';
 import 'package:anime_flow/shared/widgets/animation_network_image.dart';
 import 'package:anime_flow/shared/widgets/glass_capsule.dart';
@@ -80,6 +81,8 @@ class ShellNavigationRail extends StatelessWidget {
       leading: Padding(
         padding: const EdgeInsets.only(top: 5),
         child: FloatingActionButton(
+          autofocus: AndroidTv.active,
+          tooltip: l10n.search,
           elevation: 0,
           onPressed: onSearch,
           child: const Icon(Icons.search),
@@ -103,7 +106,12 @@ class ShellNavigationRail extends StatelessWidget {
     );
     return SafeArea(
       right: false,
-      minimum: const EdgeInsets.fromLTRB(12, 16, 0, 16),
+      minimum: EdgeInsets.fromLTRB(
+        AndroidTv.active ? 24 : 12,
+        16,
+        0,
+        16,
+      ),
       child: Padding(
         padding: const EdgeInsets.only(right: 12),
         child: GlassCapsule(

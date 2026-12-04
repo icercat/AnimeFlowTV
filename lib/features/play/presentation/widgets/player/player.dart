@@ -1,6 +1,9 @@
 import 'package:anime_flow/features/play/presentation/providers/play_dependencies.dart';
 import 'dart:async';
 
+import 'package:anime_flow/core/utils/android_tv.dart';
+import 'package:anime_flow/shared/models/enums/video_controls_icon_type.dart';
+import 'package:flutter/services.dart';
 import 'package:anime_flow/features/play/application/play_session.dart';
 import 'package:anime_flow/features/play/presentation/providers/play_session_provider.dart';
 import 'package:anime_flow/features/play/presentation/providers/playback_info_provider.dart';
@@ -49,6 +52,9 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
   late final VideoSourceNotifier videoSourceController;
   late final void Function() stopObservingWindow;
   int lastEpisodeIndex = 0;
+  final _tvSurfaceFocus = FocusNode(debugLabel: 'TV video');
+  final _tvPlayButtonFocus = FocusNode(debugLabel: 'TV play button');
+  final _tvSourceButtonFocus = FocusNode(debugLabel: 'TV source button');
 
   @override
   void initState() {
@@ -66,7 +72,55 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
   @override
   void dispose() {
     stopObservingWindow();
+    _tvSourceButtonFocus.dispose();
+    _tvPlayButtonFocus.dispose();
+    _tvSurfaceFocus.dispose();
     super.dispose();
+  }
+
+  KeyEventResult _handleTvKey(FocusNode node, KeyEvent event) {
+    final key = event.logicalKey;
+    final playPause = key == LogicalKeyboardKey.mediaPlayPause ||
+        (node.hasPrimaryFocus &&
+            (key == LogicalKeyboardKey.select ||
+                key == LogicalKeyboardKey.enter));
+    if (playPause) {
+      if (event is KeyDownEvent && playController.playOrPauseVideo()) {
+        videoUiStateController.showTopIndicator(
+          VideoControlsIndicatorType.playStatusIndicator,
+        );
+      }
+      return KeyEventResult.handled;
+    }
+    if (!node.hasPrimaryFocus || event is KeyUpEvent) {
+      return KeyEventResult.ignored;
+    }
+    if (key == LogicalKeyboardKey.arrowDown ||
+        key == LogicalKeyboardKey.arrowUp) {
+      if (event is KeyDownEvent) {
+        videoUiStateController.restartControlsAutoHideTimer();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !_tvSurfaceFocus.hasPrimaryFocus) return;
+          if (key == LogicalKeyboardKey.arrowUp &&
+              _tvSourceButtonFocus.context != null &&
+              _tvSourceButtonFocus.canRequestFocus) {
+            _tvSourceButtonFocus.requestFocus();
+          } else {
+            _tvPlayButtonFocus.requestFocus();
+          }
+        });
+      }
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowLeft ||
+        key == LogicalKeyboardKey.arrowRight) {
+      final position = ref.read(playStateProvider).position;
+      final step = key == LogicalKeyboardKey.arrowLeft ? -10 : 10;
+      playController.seekTo(position + Duration(seconds: step));
+      videoUiStateController.restartControlsAutoHideTimer();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
   }
 
   /// 请求自动选择资源。
@@ -103,7 +157,16 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
     final middleArea = MiddleAreaControl(
       readCacheSpeed: playController.playbackCoordinator.readCacheSpeed,
     );
-    return Stack(
+    final isTv = AndroidTv.active;
+    if (isTv) {
+      ref.listen(
+        videoUiProvider.select((state) => state.isShowControlsUi),
+        (previous, visible) {
+          if (previous == true && !visible) _tvSurfaceFocus.requestFocus();
+        },
+      );
+    }
+    final player = Stack(
       children: [
         /// 视频层
         Consumer(
@@ -131,14 +194,28 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
           child: Stack(
             children: [
               Positioned.fill(
-                child: ref.read(playbackDeviceProvider).isMobile
-                    ? MobileGestureDetector(child: middleArea)
-                    : DesktopGestureDetector(child: middleArea),
+                child: isTv
+                    ? middleArea
+                    : ref.read(playbackDeviceProvider).isMobile
+                        ? MobileGestureDetector(child: middleArea)
+                        : DesktopGestureDetector(child: middleArea),
               ),
-              const Positioned(
-                  top: 0, left: 0, right: 0, child: TopAreaControl()),
-              const Positioned(
-                  bottom: 0, left: 0, right: 0, child: BottomAreaControl()),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: TopAreaControl(
+                  tvSourceButtonFocus: isTv ? _tvSourceButtonFocus : null,
+                ),
+              ),
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: BottomAreaControl(
+                  tvPlayButtonFocus: isTv ? _tvPlayButtonFocus : null,
+                ),
+              ),
               const Positioned(
                   right: 0, top: 0, bottom: 0, child: RightAreaControl()),
               const ScreenshotPreviewOverlay(),
@@ -146,6 +223,25 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
           ),
         ),
       ],
+    );
+    if (!isTv) return player;
+    return Focus(
+      focusNode: _tvSurfaceFocus,
+      autofocus: true,
+      skipTraversal: true,
+      onKeyEvent: _handleTvKey,
+      child: Focus(
+        canRequestFocus: false,
+        onFocusChange: (hasFocus) {
+          // Focus callbacks can run while the widget tree is being updated.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            videoUiStateController.setTvControlsFocused(
+                _tvSurfaceFocus.hasFocus && !_tvSurfaceFocus.hasPrimaryFocus);
+          });
+        },
+        child: player,
+      ),
     );
   }
 }

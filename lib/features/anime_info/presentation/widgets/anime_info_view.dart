@@ -12,6 +12,7 @@ import 'package:anime_flow/features/auth/auth_api.dart';
 import 'package:anime_flow/features/anime_info/presentation/widgets/evaluate_form.dart';
 import 'package:anime_flow/core/constants/layout_constant.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/shared/models/bangumi/subjects_info_item.dart';
 import 'package:anime_flow/features/anime_info/presentation/widgets/characters.dart';
 import 'package:anime_flow/features/anime_info/presentation/widgets/details.dart';
@@ -455,6 +456,8 @@ class _AnimeInfoViewState extends ConsumerState<AnimeInfoView> {
 
                 return FloatingActionButton(
                   heroTag: null,
+                  autofocus: AndroidTv.active,
+                  tooltip: AppLocalizations.of(context).play,
                   onPressed: widget.onPlay,
                   child: Icon(
                     Icons.play_arrow_rounded,

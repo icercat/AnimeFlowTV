@@ -51,6 +51,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
       }
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       FocusScope.of(context).requestFocus(searchFocusNode);
       final routeKeywords =
           GoRouterState.of(context).uri.queryParameters['keywords'];

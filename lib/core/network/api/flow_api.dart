@@ -5,6 +5,9 @@ import 'package:anime_flow/core/constants/constants.dart';
 import 'package:anime_flow/core/crawler/item/bgm_user_statistics_item.dart';
 import 'package:anime_flow/core/network/api_path.dart';
 import 'package:anime_flow/core/network/clients/flow_client.dart';
+import 'package:anime_flow/core/network/api/public_bangumi_catalog.dart';
+import 'package:anime_flow/core/network/core/api_signature.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/core/network/sse/json_sse_parser.dart';
 import 'package:anime_flow/core/network/sse/sse_connection_status.dart';
 import 'package:anime_flow/shared/models/enums/sort_type.dart';
@@ -48,6 +51,9 @@ import 'package:dio/dio.dart';
 
 class FlowApi {
   static final FlowClient _client = FlowClient.instance;
+  static bool get _usePublicCatalog =>
+      AndroidTv.active &&
+      (ApiSignature.appId.isEmpty || ApiSignature.secret.isEmpty);
 
   static Future<ResponseBody> openCollectionSyncEvents(
           CancelToken cancelToken) =>
@@ -443,6 +449,9 @@ class FlowApi {
   ///每日放送
   static Future<Calendar> calendarService(
       {int? year, int? month, CancelToken? cancelToken}) async {
+    if (_usePublicCatalog && year == null && month == null) {
+      return PublicBangumiCatalog.calendar(cancelToken: cancelToken);
+    }
     return await _client.get(
       AnimeFlowApi.calendar,
       cancelToken: cancelToken,
@@ -457,6 +466,10 @@ class FlowApi {
   /// 获取热门
   static Future<HotItem> getHotService(int limit, int offset,
       {CancelToken? cancelToken}) async {
+    if (_usePublicCatalog) {
+      return PublicBangumiCatalog.rankedAnime(limit, offset,
+          cancelToken: cancelToken);
+    }
     return await _client.get(AnimeFlowApi.hot,
         cancelToken: cancelToken,
         queryParameters: {
@@ -470,6 +483,9 @@ class FlowApi {
   ///根据id获取条目（已登录时携带 Flow Token，服务端换取 Bangumi token 返回 interest）
   static Future<SubjectsInfoItem> getSubjectByIdService(int id,
       {CancelToken? cancelToken}) async {
+    if (_usePublicCatalog) {
+      return PublicBangumiCatalog.subject(id, cancelToken: cancelToken);
+    }
     final response = await _client.get('${AnimeFlowApi.subjects}/$id',
         queryParameters: {'useImageCdn': false}, cancelToken: cancelToken);
     return SubjectsInfoItem.fromJson(response.data);
@@ -551,6 +567,10 @@ class FlowApi {
   static Future<EpisodesItem> getSubjectEpisodesByIdService(
       int id, int limit, int offset,
       {CancelToken? cancelToken}) async {
+    if (_usePublicCatalog) {
+      return PublicBangumiCatalog.episodes(id, limit, offset,
+          cancelToken: cancelToken);
+    }
     try {
       return await _client.get(
           AnimeFlowApi.episodes.replaceFirst('{subjectId}', id.toString()),
@@ -612,6 +632,10 @@ class FlowApi {
       required int offset,
       String? rank,
       List<String>? tags}) async {
+    if (_usePublicCatalog) {
+      return PublicBangumiCatalog.search(keyword,
+          limit: limit, offset: offset, tags: tags);
+    }
     final data = <String, dynamic>{
       'keyword': keyword,
     };
@@ -641,6 +665,10 @@ class FlowApi {
     int limit = 20,
     int type = 2,
   }) async {
+    if (_usePublicCatalog) {
+      return PublicBangumiCatalog.suggestions(keyword,
+          limit: limit, type: type);
+    }
     final response = await _client.get(
       AnimeFlowApi.bangumiSearchSuggestions,
       queryParameters: {

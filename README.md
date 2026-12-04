@@ -331,3 +331,7 @@ Release 包输出目录：
 ---
 
 **注意**：本项目仅供学习交流使用，请遵守相关法律法规，尊重版权。
+
+## Android TV
+
+請參閱 [AnimeFlowTV 的遙控器操作與建置說明](docs/android-tv.md)。

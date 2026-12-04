@@ -1,4 +1,5 @@
 import 'package:anime_flow/shared/widgets/ranking.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:material_ui/material_ui.dart';
 import 'animation_network_image.dart';
 
@@ -58,6 +59,8 @@ class SubjectCard extends StatelessWidget {
         ? Hero(tag: heroTag!, child: cover)
         : cover;
 
+    final isFocused = AndroidTv.active &&
+        (Focus.maybeOf(context, scopeOk: false)?.hasFocus ?? false);
     return ClipRRect(
       borderRadius: borderRadius,
       child: Stack(
@@ -106,6 +109,22 @@ class SubjectCard extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(5),
                 child: RankingView(ranking: rating!),
+              ),
+            ),
+          if (isFocused)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: borderRadius,
+                      side: BorderSide(
+                        color: Theme.of(context).colorScheme.primary,
+                        width: 4,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
         ],

@@ -1,6 +1,9 @@
 package com.ligg.anime_flow
 
+import android.app.UiModeManager
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.media.AudioManager
 import android.os.Build
 import android.os.Process
@@ -25,6 +28,18 @@ class MainActivity : FlutterActivity() {
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DownloadStorageHandler.CHANNEL)
             .setMethodCallHandler(downloadStorageHandler)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "anime_flow/tv")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "isAndroidTv") {
+                    val uiModeManager = getSystemService(UiModeManager::class.java)
+                    result.success(
+                        uiModeManager?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
+                            packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+                    )
+                } else {
+                    result.notImplemented()
+                }
+            }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "anime_flow/system_volume")
             .setMethodCallHandler { call, result ->

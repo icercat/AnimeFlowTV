@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:anime_flow/app/app.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/features/download/composition/download_bindings.dart';
 import 'package:anime_flow/features/recommend/composition/wallpaper_bindings.dart';
 import 'composition/player_bindings.dart';
@@ -33,6 +34,7 @@ import 'package:window_manager/window_manager.dart';
 
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AndroidTv.initialize();
   registerEchHttpLicenses();
   initializeErrorLogging();
   MediaKit.ensureInitialized();

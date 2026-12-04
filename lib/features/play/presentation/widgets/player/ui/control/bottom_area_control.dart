@@ -42,7 +42,9 @@ import 'package:riverpod_annotation/experimental/scope.dart';
   Episodes
 ])
 class BottomAreaControl extends ConsumerWidget {
-  const BottomAreaControl({super.key});
+  const BottomAreaControl({super.key, this.tvPlayButtonFocus});
+
+  final FocusNode? tvPlayButtonFocus;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -81,7 +83,7 @@ class BottomAreaControl extends ConsumerWidget {
               ),
             ),
           ),
-          child: const _BottomControlsContent(),
+          child: _BottomControlsContent(tvPlayButtonFocus: tvPlayButtonFocus),
         ),
       ],
     );
@@ -97,7 +99,9 @@ class BottomAreaControl extends ConsumerWidget {
   Episodes
 ])
 class _BottomControlsContent extends ConsumerWidget {
-  const _BottomControlsContent();
+  const _BottomControlsContent({this.tvPlayButtonFocus});
+
+  final FocusNode? tvPlayButtonFocus;
 
   static const double _wideDanmakuControlsMaxWidth = 520;
 
@@ -339,6 +343,7 @@ class _BottomControlsContent extends ConsumerWidget {
                     final playing =
                         ref.watch(playStateProvider.select((s) => s.playing));
                     return IconButton(
+                      focusNode: tvPlayButtonFocus,
                       tooltip: playing ? l10n.pause : l10n.play,
                       onPressed: () {
                         if (!playController.playOrPauseVideo()) return;
@@ -562,19 +567,20 @@ class _BottomControlsContent extends ConsumerWidget {
                 ],
 
                 // 全屏按钮
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 500),
-                  child: IconButton(
-                      onPressed: () {
-                        videoUiStateController.toggleFullScreen();
-                      },
-                      padding: const EdgeInsets.all(0),
-                      icon: Icon(
-                        fullscreen ? Icons.fullscreen_exit : Icons.fullscreen,
-                        size: 33,
-                        color: Colors.white70,
-                      )),
-                ),
+                if (tvPlayButtonFocus == null)
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 500),
+                    child: IconButton(
+                        onPressed: () {
+                          videoUiStateController.toggleFullScreen();
+                        },
+                        padding: const EdgeInsets.all(0),
+                        icon: Icon(
+                          fullscreen ? Icons.fullscreen_exit : Icons.fullscreen,
+                          size: 33,
+                          color: Colors.white70,
+                        )),
+                  ),
               ],
             ),
           ],

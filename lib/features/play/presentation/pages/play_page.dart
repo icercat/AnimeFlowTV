@@ -1,4 +1,5 @@
 import 'package:anime_flow/core/logger/app_log.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/features/play/application/offline_playback.dart';
 import 'dart:async';
 
@@ -291,6 +292,20 @@ class _PlayPageState extends ConsumerState<PlayPage>
               );
       }
 
+      if (AndroidTv.active) {
+        final controlsVisible = ref.watch(
+          videoUiProvider.select((state) => state.isShowControlsUi),
+        );
+        return PopScope(
+          canPop: !controlsVisible,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && controlsVisible) {
+              ref.read(videoUiProvider.notifier).hideControlsUi();
+            }
+          },
+          child: content,
+        );
+      }
       if (ref.read(playbackDeviceProvider).isMobile) {
         return PopScope(
           canPop: !isFullscreen,
