@@ -17,6 +17,8 @@ flutter pub get --enforce-lockfile
 flutter build apk --release --target-platform android-arm --split-per-abi
 ```
 
+若 Windows 的 Flutter 因桌面外掛需要符號連結而無法完成 `pub get`，可在目前的 PowerShell 工作階段執行 `$env:FLUTTER_WINDOWS = 'false'` 後重跑。請確認 `pub get` 成功，再建置 APK。
+
 如有獲授權的 AnimeFlow API 設定，可以在建置命令加上 `--dart-define-from-file=dart_defines.json`；請將該檔案保留在本機。
 
 上游專案及授權全文見 [AnimeFlow](https://github.com/openAnimeFlow/AnimeFlow) 和 [LICENSE.txt](../LICENSE.txt)。
