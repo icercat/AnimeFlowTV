@@ -1,3 +1,5 @@
+> **在 Android TV 上使用？** 請前往 [AnimeFlowTV 的 Android TV 分支](https://github.com/icercat/AnimeFlowTV/tree/android-tv)，查看安裝、建置與遙控器操作說明。
+
 <div align="center">
     <img width="100%" alt="AnimeFlow Banner Background" src="assets/features/readme-banner.svg"/>
 </div>
