@@ -12,7 +12,8 @@ class GlassTabBar extends StatelessWidget implements PreferredSizeWidget {
 
   final TabController controller;
   final List<String> labels;
-  final Widget Function(BuildContext context, String label)? labelBuilder;
+  final Widget Function(BuildContext context, String label, int index)?
+      labelBuilder;
   final bool isScrollable;
   static const double height = 50;
 
@@ -38,15 +39,16 @@ class GlassTabBar extends StatelessWidget implements PreferredSizeWidget {
                   tabAlignment:
                       isScrollable ? TabAlignment.start : TabAlignment.fill,
                   tabs: [
-                    for (final label in labels)
+                    for (final (index, label) in labels.indexed)
                       Tab(
-                        child: labelBuilder?.call(context, label) ??
+                        child: labelBuilder?.call(context, label, index) ??
                             Text(label.replaceAll('\n', '  '),
                                 maxLines: 1, overflow: TextOverflow.ellipsis),
                       ),
                   ],
                   dividerColor: Colors.transparent,
                   indicatorSize: TabBarIndicatorSize.tab,
+                  indicatorAnimation: TabIndicatorAnimation.elastic,
                   indicator: BoxDecoration(
                     color: colors.secondaryContainer.withValues(alpha: 0.78),
                     borderRadius: BorderRadius.circular(24),

@@ -90,9 +90,10 @@ class _AnimeInfoViewState extends ConsumerState<AnimeInfoView> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final padding = MediaQuery.paddingOf(context);
-        final safeWidth = constraints.maxWidth - padding.horizontal;
+        final contentWidth = constraints.maxWidth - padding.right;
+        final safeWidth = contentWidth - padding.left;
         final compact = InfoHeadView.usesCompactLayout(safeWidth);
-        final contentHeight = switch ((compact, constraints.maxWidth)) {
+        final contentHeight = switch ((compact, contentWidth)) {
           (true, _) =>
             InfoHeadView.compactContentHeight(context, safeWidth, name),
           (false, >= 1440) => 450.0,
@@ -100,7 +101,7 @@ class _AnimeInfoViewState extends ConsumerState<AnimeInfoView> {
           (false, >= 840) => 260.0,
           _ => 200.0,
         };
-        final toolbarHeight = switch (constraints.maxWidth) {
+        final toolbarHeight = switch (contentWidth) {
           >= 1440 => 72.0,
           >= 1100 => 64.0,
           >= 840 => 60.0,
@@ -317,27 +318,18 @@ class _AnimeInfoViewState extends ConsumerState<AnimeInfoView> {
     required Future<void> Function(CollectType) onCollectionChanged,
   }) {
     final l10n = AppLocalizations.of(context);
-    if (!isLoggedIn) {
-      return FilledButton.icon(
-        onPressed: () => appNavigatorOf(context).goToUser(),
-        style: OutlinedButton.styleFrom(
-          minimumSize: Size(100 * layoutScale, 0),
-          side: BorderSide(color: Theme.of(context).colorScheme.primary),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(25),
-          ),
-          padding: EdgeInsets.all(15 * layoutScale),
-          textStyle: TextStyle(fontSize: 12 * layoutScale),
-        ),
-        icon: Icon(Icons.login_rounded, size: 16 * layoutScale),
-        label: Text(l10n.loginToCollect),
+    if (isLoggedIn) {
+      return CollectionMenu.labeled(
+        key: ValueKey(subjectId),
+        layoutScale: layoutScale,
+        collectType: collectType,
+        onCollectTypeChanged: onCollectionChanged,
       );
     }
-    return CollectionMenu.labeled(
-      key: ValueKey(subjectId),
-      layoutScale: layoutScale,
-      collectType: collectType,
-      onCollectTypeChanged: onCollectionChanged,
+    return FilledButton.icon(
+      onPressed: () => appNavigatorOf(context).goToUser(),
+      icon: const Icon(Icons.login_rounded),
+      label: Text(l10n.loginToCollect),
     );
   }
 
@@ -963,37 +955,42 @@ class _AnimeInfoViewState extends ConsumerState<AnimeInfoView> {
                         context,
                       ),
                     ),
-                  Consumer(
-                    builder: (context, ref, _) {
-                      final subjectsInfoAsync = ref.watch(
-                        animeInfoProvider.select((state) => state.whenData(
-                              (subject) => (
-                                summary: subject.summary,
-                                tags: subject.tags,
-                                infobox: subject.infobox,
-                              ),
-                            )),
-                      );
+                  SliverSafeArea(
+                    left: false,
+                    top: false,
+                    bottom: false,
+                    sliver: Consumer(
+                      builder: (context, ref, _) {
+                        final subjectsInfoAsync = ref.watch(
+                          animeInfoProvider.select((state) => state.whenData(
+                                (subject) => (
+                                  summary: subject.summary,
+                                  tags: subject.tags,
+                                  infobox: subject.infobox,
+                                ),
+                              )),
+                        );
 
-                      return subjectsInfoAsync.when(
-                        data: (subjectsInfo) => SliverMainAxisGroup(
-                          slivers: _sliversForSubjectsInfo(
-                            context,
-                            summary: subjectsInfo.summary,
-                            tags: subjectsInfo.tags,
-                            infobox: subjectsInfo.infobox,
-                            fontSizeTitle: fontSizeTitle,
-                            fontWeightTitle: fontWeightTitle,
-                            fontWeight: fontWeight,
-                            l10n: l10n,
+                        return subjectsInfoAsync.when(
+                          data: (subjectsInfo) => SliverMainAxisGroup(
+                            slivers: _sliversForSubjectsInfo(
+                              context,
+                              summary: subjectsInfo.summary,
+                              tags: subjectsInfo.tags,
+                              infobox: subjectsInfo.infobox,
+                              fontSizeTitle: fontSizeTitle,
+                              fontWeightTitle: fontWeightTitle,
+                              fontWeight: fontWeight,
+                              l10n: l10n,
+                            ),
                           ),
-                        ),
-                        loading: () => _skeletonSliver(context),
-                        error: (_, __) => const SliverToBoxAdapter(
-                          child: SizedBox.shrink(),
-                        ),
-                      );
-                    },
+                          loading: () => _skeletonSliver(context),
+                          error: (_, __) => const SliverToBoxAdapter(
+                            child: SizedBox.shrink(),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ],
               );

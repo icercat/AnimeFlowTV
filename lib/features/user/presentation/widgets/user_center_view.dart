@@ -169,13 +169,14 @@ class _UserViewState extends ConsumerState<UserCenterView>
     ThemeData? previousTheme;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final contentHeight = switch (constraints.maxWidth) {
+        final padding = MediaQuery.paddingOf(context);
+        final contentHeight = switch (constraints.maxWidth - padding.right) {
           >= 1440 => 430.0,
           >= 1100 => 320.0,
           >= 840 => 260.0,
           _ => 200.0,
         };
-        final topPadding = MediaQuery.paddingOf(context).top;
+        final topPadding = padding.top;
         final theme = Theme.of(context);
         if (page == null ||
             previousHeight != contentHeight ||
@@ -218,7 +219,9 @@ class _UserViewState extends ConsumerState<UserCenterView>
             collapseMode: CollapseMode.pin,
             background: Padding(
               padding: const EdgeInsets.only(bottom: 20),
-              child: RepaintBoundary(child: _buildHeaderContent()),
+              child: RepaintBoundary(
+                child: Builder(builder: _buildHeaderContent),
+              ),
             ),
           ),
           ValueListenableBuilder<bool>(
@@ -237,7 +240,12 @@ class _UserViewState extends ConsumerState<UserCenterView>
       ),
     );
     return Scaffold(
-      bottomNavigationBar: const CollectionSyncPendingBanner(),
+      bottomNavigationBar: const SafeArea(
+        left: false,
+        top: false,
+        bottom: false,
+        child: CollectionSyncPendingBanner(),
+      ),
       body: NestedScrollView(
         controller: _scrollController,
         // 越界反馈由内层收藏列表处理，外层只负责折叠顶部栏。
@@ -256,10 +264,15 @@ class _UserViewState extends ConsumerState<UserCenterView>
             ),
           ];
         },
-        body: UserCollectionTabs(
-          tabController: _tabController,
-          tabs: tabs,
-          refreshIndicatorKeys: _refreshIndicatorKeys,
+        body: SafeArea(
+          left: false,
+          top: false,
+          bottom: false,
+          child: UserCollectionTabs(
+            tabController: _tabController,
+            tabs: tabs,
+            refreshIndicatorKeys: _refreshIndicatorKeys,
+          ),
         ),
       ),
       floatingActionButtonLocation:
@@ -341,7 +354,11 @@ class _UserViewState extends ConsumerState<UserCenterView>
     );
   }
 
-  Widget _buildCollectionTabLabel(BuildContext context, String label) {
+  Widget _buildCollectionTabLabel(
+    BuildContext context,
+    String label,
+    int index,
+  ) {
     final colors = Theme.of(context).colorScheme;
     final parts = label.split('\n');
     return Row(
@@ -349,19 +366,31 @@ class _UserViewState extends ConsumerState<UserCenterView>
       spacing: 5,
       children: [
         Text(parts.first, maxLines: 1, overflow: TextOverflow.ellipsis),
-        DecoratedBox(
-          decoration: ShapeDecoration(
-            color: colors.onSurfaceVariant.withValues(alpha: 0.12),
-            shape: const StadiumBorder(),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            child: Text(
-              parts.length > 1 ? parts[1] : '0',
-              maxLines: 1,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-            ),
-          ),
+        ListenableBuilder(
+          listenable: _tabController,
+          builder: (context, _) {
+            final isSelected = _tabController.index == index;
+            return DecoratedBox(
+              decoration: ShapeDecoration(
+                color: isSelected
+                    ? colors.primary
+                    : colors.onSurfaceVariant.withValues(alpha: 0.12),
+                shape: const StadiumBorder(),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                child: Text(
+                  parts.length > 1 ? parts[1] : '0',
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: isSelected ? colors.onPrimary : null,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ],
     );
@@ -591,7 +620,7 @@ class _UserViewState extends ConsumerState<UserCenterView>
     );
   }
 
-  Widget _buildHeaderContent() {
+  Widget _buildHeaderContent(BuildContext context) {
     final user = widget.user;
     final l10n = AppLocalizations.of(context);
     final hasAvatar = user.avatar != null && user.avatar!.isNotEmpty;
@@ -630,6 +659,7 @@ class _UserViewState extends ConsumerState<UserCenterView>
             ),
           ),
         Positioned.fill(
+          right: MediaQuery.paddingOf(context).right,
           child: ValueListenableBuilder<bool>(
             valueListenable: _showUserInfo,
             builder: (context, showUserInfo, child) =>

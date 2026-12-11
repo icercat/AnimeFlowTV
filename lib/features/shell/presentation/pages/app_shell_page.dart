@@ -9,6 +9,8 @@ import 'package:anime_flow/shared/navigation/settings_destination.dart';
 import 'package:anime_flow/features/auth/auth_api.dart';
 import 'package:anime_flow/features/user/user_api.dart';
 import 'package:anime_flow/core/utils/android_tv.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -36,87 +38,113 @@ class AppShellPage extends StatelessWidget {
         onSelected: navigationShell.goBranch,
       );
     }
-    return LayoutBuilder(builder: (context, constraints) {
-      final isDesktop = constraints.maxWidth >= 640;
-      final colorScheme = Theme.of(context).colorScheme;
-      final l10n = AppLocalizations.of(context);
-      final tabs = shellNavigationTabs(l10n);
-      return Scaffold(
-        extendBody: true,
-        body: Row(
-          children: [
-            if (isDesktop)
-              Consumer(
-                builder: (context, ref, _) => ShellNavigationRail(
-                  tabs: tabs,
-                  avatar: _avatar(ref),
-                  selectedIndex: navigationShell.currentIndex,
-                  onSelected: navigationShell.goBranch,
-                  onSearch: () => appNavigatorOf(context).openSearch<void>(),
-                  onSettings: () => appNavigatorOf(context).openSettings<void>(
-                    destination: SettingsDestination.menu,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isDesktop = constraints.maxWidth >= 640;
+        final theme = Theme.of(context);
+        final colorScheme = theme.colorScheme;
+        final l10n = AppLocalizations.of(context);
+        final tabs = shellNavigationTabs(l10n);
+        final scaffold = Scaffold(
+          extendBody: true,
+          body: Row(
+            children: [
+              if (isDesktop)
+                Consumer(
+                  builder: (context, ref, _) => ShellNavigationRail(
+                    tabs: tabs,
+                    avatar: _avatar(ref),
+                    selectedIndex: navigationShell.currentIndex,
+                    onSelected: navigationShell.goBranch,
+                    onSearch: () => appNavigatorOf(context).openSearch<void>(),
+                    onSettings: () => appNavigatorOf(
+                      context,
+                    ).openSettings<void>(destination: SettingsDestination.menu),
                   ),
                 ),
-              ),
-            Expanded(
-              child: ClipRect(
-                child: ColoredBox(
-                  color: Theme.of(context).scaffoldBackgroundColor,
-                  child: Builder(builder: (context) {
-                    // extendBody 提供的底部 padding 包含悬浮导航栏的实际高度。
-                    final bottomInset = MediaQuery.paddingOf(context).bottom;
-                    return BottomOcclusionScope(
-                      height: isDesktop ? 0 : bottomInset,
-                      child: Stack(
-                        children: [
-                          Positioned.fill(child: navigationShell),
-                          if (!isDesktop &&
-                              MediaQuery.viewInsetsOf(context).bottom == 0)
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              bottom: 0,
-                              height: bottomInset + 48,
-                              child: IgnorePointer(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        colorScheme.surface
-                                            .withValues(alpha: 0),
-                                        colorScheme.surface
-                                            .withValues(alpha: 0.4),
-                                        colorScheme.surface
-                                            .withValues(alpha: 0.9),
-                                      ],
-                                      stops: const [0, 0.6, 1],
+              Expanded(
+                child: ClipRect(
+                  child: ColoredBox(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    child: Builder(
+                      builder: (context) {
+                        // extendBody 提供的底部 padding 包含悬浮导航栏的实际高度。
+                        final bottomInset = MediaQuery.paddingOf(context)
+                            .bottom;
+                        return BottomOcclusionScope(
+                          height: isDesktop ? 0 : bottomInset,
+                          child: Stack(
+                            children: [
+                              Positioned.fill(child: navigationShell),
+                              if (!isDesktop &&
+                                  MediaQuery.viewInsetsOf(context).bottom == 0)
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  bottom: 0,
+                                  height: bottomInset + 48,
+                                  child: IgnorePointer(
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            colorScheme.surface.withValues(
+                                              alpha: 0,
+                                            ),
+                                            colorScheme.surface.withValues(
+                                              alpha: 0.4,
+                                            ),
+                                            colorScheme.surface.withValues(
+                                              alpha: 0.9,
+                                            ),
+                                          ],
+                                          stops: const [0, 0.6, 1],
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    );
-                  }),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
-        bottomNavigationBar: isDesktop
-            ? null
-            : Consumer(
-                builder: (context, ref, _) => ShellBottomNavigation(
-                  tabs: tabs,
-                  avatar: _avatar(ref),
-                  selectedIndex: navigationShell.currentIndex,
-                  onSelected: navigationShell.goBranch,
+            ],
+          ),
+          bottomNavigationBar: isDesktop
+              ? null
+              : Consumer(
+                  builder: (context, ref, _) => ShellBottomNavigation(
+                    tabs: tabs,
+                    avatar: _avatar(ref),
+                    selectedIndex: navigationShell.currentIndex,
+                    onSelected: navigationShell.goBranch,
+                  ),
                 ),
-              ),
-      );
-    });
+        );
+        if (defaultTargetPlatform != TargetPlatform.android) return scaffold;
+
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value:
+              (theme.appBarTheme.systemOverlayStyle ??
+                      const SystemUiOverlayStyle())
+                  .copyWith(
+                    systemNavigationBarColor: Colors.transparent,
+                    systemNavigationBarDividerColor: Colors.transparent,
+                    systemNavigationBarContrastEnforced: false,
+                    systemNavigationBarIconBrightness:
+                        theme.brightness == Brightness.light
+                        ? Brightness.dark
+                        : Brightness.light,
+                  ),
+          child: scaffold,
+        );
+      },
+    );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:anime_flow/features/play/presentation/providers/play_dependencies.dart';
+
 import 'dart:async';
 
 import 'package:anime_flow/core/utils/android_tv.dart';
@@ -13,8 +14,11 @@ import 'package:anime_flow/features/play/presentation/providers/video_ui_provide
 import 'package:anime_flow/features/play/presentation/providers/video_source_provider.dart';
 import 'package:anime_flow/features/play/presentation/providers/episodes_provider.dart';
 import 'package:anime_flow/features/play/presentation/widgets/danmaku/danmaku_view.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'face_analysis_overlay.dart';
 import 'gesture/desktop_gesture_detector.dart';
 import 'gesture/mobile_gesture_detector.dart';
 import 'ui/control/bottom_area_control.dart';
@@ -22,6 +26,7 @@ import 'ui/control/middle_area_control.dart';
 import 'ui/control/right_area_control.dart';
 import 'ui/control/top_area_control.dart';
 import 'ui/screenshot_preview.dart';
+
 import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:anime_flow/features/anime_info/presentation/providers/anime_info_provider.dart';
 import 'package:anime_flow/features/play/presentation/providers/play_query_providers.dart';
@@ -37,7 +42,7 @@ import 'package:anime_flow/features/play/presentation/providers/danmaku_state_pr
   playExtra,
   AnimeInfo,
   subjectOnlineCount,
-  DanmakuStateNotifier
+  DanmakuStateNotifier,
 ])
 class PlayerView extends ConsumerStatefulWidget {
   const PlayerView({super.key});
@@ -63,7 +68,9 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
     videoUiStateController = ref.read(videoUiProvider.notifier);
     videoSourceController = ref.read(videoSourceProvider.notifier);
 
-    stopObservingWindow = ref.read(playbackDeviceProvider).observeWindow(
+    stopObservingWindow = ref
+        .read(playbackDeviceProvider)
+        .observeWindow(
           onRestore: videoUiStateController.checkDesktopFullscreen,
           onFullscreen: videoUiStateController.setIsFullscreen,
         );
@@ -80,7 +87,8 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
 
   KeyEventResult _handleTvKey(FocusNode node, KeyEvent event) {
     final key = event.logicalKey;
-    final playPause = key == LogicalKeyboardKey.mediaPlayPause ||
+    final playPause =
+        key == LogicalKeyboardKey.mediaPlayPause ||
         (node.hasPrimaryFocus &&
             (key == LogicalKeyboardKey.select ||
                 key == LogicalKeyboardKey.enter));
@@ -159,39 +167,55 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
     );
     final isTv = AndroidTv.active;
     if (isTv) {
-      ref.listen(
-        videoUiProvider.select((state) => state.isShowControlsUi),
-        (previous, visible) {
-          if (previous == true &&
-              !visible &&
-              ModalRoute.of(context)?.isCurrent == true) {
-            _tvSurfaceFocus.requestFocus();
-          }
-        },
-      );
+      ref.listen(videoUiProvider.select((state) => state.isShowControlsUi), (
+        previous,
+        visible,
+      ) {
+        if (previous == true &&
+            !visible &&
+            ModalRoute.of(context)?.isCurrent == true) {
+          _tvSurfaceFocus.requestFocus();
+        }
+      });
     }
+    final overlayAnalysis = kDebugMode ? playController.faceAnalysis : null;
     final player = Stack(
       children: [
         /// 视频层
         Consumer(
           builder: (context, ref, child) {
             final (videoFit, kernel, switching) = ref.watch(
-                playStateProvider.select((state) =>
-                    (state.videoFit, state.kernel, state.switchingKernel)));
+              playStateProvider.select(
+                (state) =>
+                    (state.videoFit, state.kernel, state.switchingKernel),
+              ),
+            );
             return Positioned.fill(
               child: KeyedSubtree(
                 key: ValueKey((kernel, switching)),
                 child: ref.watch(playerSurfaceProvider)(
-                    playController.playbackCoordinator.engine, videoFit.boxFit),
+                  playController.playbackCoordinator.videoSurface,
+                  videoFit.boxFit,
+                ),
               ),
             );
           },
         ),
 
         /// 弹幕层
-        const Positioned.fill(
-          child: DanmakuView(),
-        ),
+        const Positioned.fill(child: DanmakuView()),
+        // 在视频显示区域绘制人脸检测结果的调试矩形框 (尽在debug模式启用)
+        if (overlayAnalysis case final analysis?)
+          Positioned.fill(
+            child: Consumer(
+              builder: (context, ref, child) {
+                final fit = ref.watch(
+                  playStateProvider.select((state) => state.videoFit),
+                );
+                return FaceAnalysisOverlay(analysis: analysis, fit: fit.boxFit);
+              },
+            ),
+          ),
 
         /// UI层
         Positioned.fill(
@@ -201,8 +225,8 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
                 child: isTv
                     ? middleArea
                     : ref.read(playbackDeviceProvider).isMobile
-                        ? MobileGestureDetector(child: middleArea)
-                        : DesktopGestureDetector(child: middleArea),
+                    ? MobileGestureDetector(child: middleArea)
+                    : DesktopGestureDetector(child: middleArea),
               ),
               Positioned(
                 top: 0,
@@ -221,7 +245,11 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
                 ),
               ),
               const Positioned(
-                  right: 0, top: 0, bottom: 0, child: RightAreaControl()),
+                right: 0,
+                top: 0,
+                bottom: 0,
+                child: RightAreaControl(),
+              ),
               const ScreenshotPreviewOverlay(),
             ],
           ),
