@@ -35,6 +35,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
       FocusNode(debugLabel: 'First search suggestion');
   final _firstHistoryFocus = FocusNode(debugLabel: 'First search history');
   final _firstResultFocus = FocusNode(debugLabel: 'First search result');
+  final _searchPendingFocus = FocusNode(debugLabel: 'Search pending');
   String _lastSuggestionText = '';
   bool _isDetailsContent = true;
 
@@ -80,6 +81,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
     _firstSuggestionFocus.dispose();
     _firstHistoryFocus.dispose();
     _firstResultFocus.dispose();
+    _searchPendingFocus.dispose();
     suggestionDebounce?.cancel();
     super.dispose();
   }
@@ -143,7 +145,12 @@ class _SearchPageState extends ConsumerState<SearchPage>
   /// 写入关键词并搜索（不触发搜索建议接口）
   Future<void> _searchWithKeyword(String keyword) async {
     if (keyword.trim().isEmpty) return;
-    searchFocusNode.unfocus();
+    if (AndroidTv.active) {
+      // Keep focus alive while the selected suggestion or history row is removed.
+      _searchPendingFocus.requestFocus();
+    } else {
+      searchFocusNode.unfocus();
+    }
     _cancelSearchSuggestions();
     _lastAutoLoadAttempt = null;
     _suppressSuggestions = true;
@@ -158,12 +165,15 @@ class _SearchPageState extends ConsumerState<SearchPage>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted ||
           ModalRoute.of(context)?.isCurrent != true ||
-          searchFocusNode.hasPrimaryFocus ||
-          _firstResultFocus.parent == null) {
+          !_searchPendingFocus.hasPrimaryFocus) {
         return;
       }
-      FocusTraversalPolicy.defaultTraversalRequestFocusCallback(
-          _firstResultFocus);
+      if (_firstResultFocus.parent == null) {
+        searchFocusNode.requestFocus();
+      } else {
+        FocusTraversalPolicy.defaultTraversalRequestFocusCallback(
+            _firstResultFocus);
+      }
     });
   }
 
@@ -257,7 +267,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
           : SearchOmittedContent(searchData: searchData, focusNode: focusNode);
     }
 
-    return Scaffold(
+    final page = Scaffold(
       body: SafeArea(
         top: false,
         bottom: false,
@@ -449,6 +459,10 @@ class _SearchPageState extends ConsumerState<SearchPage>
         ),
       ),
     );
+    return AndroidTv.active
+        ? Focus(
+            focusNode: _searchPendingFocus, skipTraversal: true, child: page)
+        : page;
   }
 
   // 搜索历史
