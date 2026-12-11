@@ -1,3 +1,5 @@
+import 'package:anime_flow/core/utils/android_tv.dart';
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/core/utils/format_time_util.dart';
 import 'package:anime_flow/core/utils/utils.dart';
@@ -130,14 +132,23 @@ class _VideoSettingsMenuState extends ConsumerState<VideoSettingsMenu> {
             onPressed: () => _showPage(_SettingsPage.playbackInfo),
             child: Text(l10n.playbackInfoTitle),
           ),
-          SwitchListTile(
-            title: Text(l10n.hardwareDecoding),
-            value: ref.read(playPreferencesProvider).hardwareDecoder,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-            onChanged: busy || kernel == PlayerKernel.videoPlayer
-                ? null
-                : _setHardwareDecoder,
-          ),
+          if (AndroidTv.active)
+            TvSwitchTile(
+              title: Text(l10n.hardwareDecoding),
+              value: ref.read(playPreferencesProvider).hardwareDecoder,
+              onChanged: busy || kernel == PlayerKernel.videoPlayer
+                  ? null
+                  : _setHardwareDecoder,
+            )
+          else
+            SwitchListTile(
+              title: Text(l10n.hardwareDecoding),
+              value: ref.read(playPreferencesProvider).hardwareDecoder,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+              onChanged: busy || kernel == PlayerKernel.videoPlayer
+                  ? null
+                  : _setHardwareDecoder,
+            ),
         ],
       _SettingsPage.timer => [_ScheduledStopPicker(onConfirm: _applyTimer)],
       _SettingsPage.kernel => [
@@ -429,31 +440,45 @@ class _ScheduledStopPickerState extends State<_ScheduledStopPicker> {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Column(
         children: [
-          SizedBox(
-            height: 120,
-            child: Row(
-              children: [
-                Expanded(
-                  child: _buildWheel(
-                    controller: _hoursController,
-                    count: 24,
-                    selected: _hours,
-                    label: l10n.hoursUnit,
-                    onChanged: (value) => setState(() => _hours = value),
-                  ),
-                ),
-                Expanded(
-                  child: _buildWheel(
-                    controller: _minutesController,
-                    count: 60,
-                    selected: _minutes,
-                    label: l10n.minutesUnit,
-                    onChanged: (value) => setState(() => _minutes = value),
-                  ),
-                ),
-              ],
+          if (AndroidTv.active) ...[
+            _buildStepper(
+              selected: _hours,
+              max: 23,
+              label: l10n.hoursUnit,
+              onChanged: (value) => setState(() => _hours = value),
             ),
-          ),
+            _buildStepper(
+              selected: _minutes,
+              max: 59,
+              label: l10n.minutesUnit,
+              onChanged: (value) => setState(() => _minutes = value),
+            ),
+          ] else
+            SizedBox(
+              height: 120,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _buildWheel(
+                      controller: _hoursController,
+                      count: 24,
+                      selected: _hours,
+                      label: l10n.hoursUnit,
+                      onChanged: (value) => setState(() => _hours = value),
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildWheel(
+                      controller: _minutesController,
+                      count: 60,
+                      selected: _minutes,
+                      label: l10n.minutesUnit,
+                      onChanged: (value) => setState(() => _minutes = value),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Row(
             children: [
               Expanded(child: Text(durationLabel)),
@@ -469,6 +494,27 @@ class _ScheduledStopPickerState extends State<_ScheduledStopPicker> {
       ),
     );
   }
+
+  Widget _buildStepper({
+    required int selected,
+    required int max,
+    required String Function(int) label,
+    required ValueChanged<int> onChanged,
+  }) =>
+      Row(
+        spacing: 8,
+        children: [
+          OutlinedButton(
+            onPressed: selected > 0 ? () => onChanged(selected - 1) : null,
+            child: const Icon(Icons.remove),
+          ),
+          Expanded(child: Text(label(selected), textAlign: TextAlign.center)),
+          OutlinedButton(
+            onPressed: selected < max ? () => onChanged(selected + 1) : null,
+            child: const Icon(Icons.add),
+          ),
+        ],
+      );
 
   Widget _buildWheel({
     required FixedExtentScrollController controller,

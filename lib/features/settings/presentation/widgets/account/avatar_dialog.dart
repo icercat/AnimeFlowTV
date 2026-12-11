@@ -1,6 +1,6 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'dart:typed_data';
 
-import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
 import 'package:anime_flow/shared/widgets/animation_network_image.dart';
 import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/shared/widgets/notification_toast.dart';
@@ -89,7 +89,7 @@ class AvatarDialog extends StatelessWidget {
     BuildContext context, {
     String? currentAvatar,
   }) async {
-    final source = await showSettingsDialog<ImageSource>(
+    final source = await showTvAwareDialog<ImageSource>(
       context: context,
       builder: (_) => AvatarDialog(currentAvatar: currentAvatar),
     );
@@ -106,7 +106,7 @@ class AvatarDialog extends StatelessWidget {
     }
 
     if (!context.mounted) return null;
-    return showSettingsDialog<Uint8List>(
+    return showTvAwareDialog<Uint8List>(
       context: context,
       barrierDismissible: false,
       builder: (_) => AvatarCropDialog(imageData: bytes),

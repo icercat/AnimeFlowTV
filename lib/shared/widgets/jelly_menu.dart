@@ -1,3 +1,4 @@
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:flutter/physics.dart';
 import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:flutter/rendering.dart';
@@ -37,7 +38,7 @@ class JellyMenu<T> extends StatefulWidget {
     this.triggerResizeDuration = Duration.zero,
     this.triggerResizeAlignment = Alignment.center,
     this.enabled = true,
-    this.useRemoteDialog = false,
+    this.useRemoteDialog,
     this.barrierDismissible = true,
     this.keyboardAvoidance,
     this.preferredVerticalDirection,
@@ -78,7 +79,7 @@ class JellyMenu<T> extends StatefulWidget {
 
   /// 是否允许打开菜单。
   final bool enabled;
-  final bool useRemoteDialog;
+  final bool? useRemoteDialog;
 
   /// 是否允许点按菜单外部来收起菜单。
   final bool barrierDismissible;
@@ -137,6 +138,8 @@ class _JellyMenuState<T> extends State<JellyMenu<T>>
   bool _remoteDialogOpen = false;
   int _animationGeneration = 0;
 
+  bool get _useRemoteDialog => widget.useRemoteDialog ?? AndroidTv.active;
+
   @override
   void initState() {
     super.initState();
@@ -168,7 +171,7 @@ class _JellyMenuState<T> extends State<JellyMenu<T>>
 
   void _open() {
     if (!widget.enabled || open || _remoteDialogOpen) return;
-    if (widget.useRemoteDialog) {
+    if (_useRemoteDialog) {
       _openRemoteDialog();
       return;
     }
@@ -207,17 +210,37 @@ class _JellyMenuState<T> extends State<JellyMenu<T>>
     widget.onOpenChanged?.call(true);
     ({T selected})? result;
     try {
-      result = await showRemoteDialog<({T selected})>(
+      result = await showTvAwareDialog<({T selected})>(
         context: context,
         barrierDismissible: widget.barrierDismissible,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(widget.tooltip),
-          scrollable: true,
-          content: SizedBox(
-            width: 360,
-            child: widget.menuBuilder(
-              dialogContext,
-              (value) => Navigator.of(dialogContext).pop((selected: value)),
+        useTvFocus: true,
+        builder: (dialogContext) => Dialog(
+          backgroundColor: widget.menuColor,
+          child: SizedBox(
+            width: 420,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                      child: Text(widget.tooltip,
+                          style: Theme.of(dialogContext).textTheme.titleLarge),
+                    ),
+                  ),
+                  Flexible(
+                    child: widget.menuBuilder(
+                      dialogContext,
+                      (value) =>
+                          Navigator.of(dialogContext).pop((selected: value)),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -308,9 +331,10 @@ class _JellyMenuState<T> extends State<JellyMenu<T>>
           );
     final triggerControl = widget.triggerBuilder != null
         ? trigger
-        : widget.useRemoteDialog
+        : _useRemoteDialog
             ? TvTapTarget(
                 label: widget.tooltip,
+                useTvFocus: true,
                 borderRadius: BorderRadius.circular(24),
                 onTap: widget.enabled ? _open : null,
                 child: trigger,
@@ -338,6 +362,7 @@ class _JellyMenuState<T> extends State<JellyMenu<T>>
         ),
       ),
     );
+    if (_useRemoteDialog) return target;
     final keyboardAvoidance = widget.keyboardAvoidance;
     if (keyboardAvoidance != null) {
       return OverlayPortal.overlayChildLayoutBuilder(

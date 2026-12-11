@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/features/app_update/application/apply_updates_controller.dart';
 import 'package:anime_flow/features/app_update/application/apply_updates_factory.dart';
@@ -67,7 +68,7 @@ Future<void> showVersionUpdateDialog(
   if (!context.mounted) return;
   final l10n = AppLocalizations.of(context);
 
-  await showDialog<void>(
+  await showTvAwareDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (dialogContext) => ApplyUpdatesView(
@@ -114,7 +115,7 @@ Future<void> showDownloadCompleteDialog(
   if (!context.mounted) return;
   final l10n = AppLocalizations.of(context);
 
-  await showDialog<void>(
+  await showTvAwareDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (dialogContext) => AlertDialog(

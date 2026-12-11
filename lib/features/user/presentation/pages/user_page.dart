@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/shared/navigation/settings_destination.dart';
 import 'package:anime_flow/features/auth/auth_api.dart';
 import 'package:anime_flow/features/auth/presentation/pages/login_page.dart';
@@ -169,7 +170,7 @@ class UserPage extends ConsumerWidget {
                       ),
                       FilledButton.icon(
                         onPressed: () async {
-                          final confirmed = await showDialog<bool>(
+                          final confirmed = await showTvAwareDialog<bool>(
                             context: context,
                             builder: (dialogContext) => AlertDialog(
                               title: Text(l10n.confirmLogout),

@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
 import 'package:anime_flow/shared/navigation/settings_destination.dart';
 import 'dart:math' as math;
@@ -41,7 +42,7 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
 
   Future<void> deleteDataSource(String name) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showSettingsDialog<bool>(
+    final confirmed = await showTvAwareDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.confirmDelete),

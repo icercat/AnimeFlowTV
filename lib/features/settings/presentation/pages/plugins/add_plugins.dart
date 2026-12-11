@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'dart:convert';
 
 import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
@@ -123,7 +124,7 @@ class _AddPluginsPageState extends ConsumerState<AddPluginsPage> {
 
       if (!mounted) return;
       final controller = TextEditingController(text: content);
-      final editedContent = await showSettingsDialog<String>(
+      final editedContent = await showTvAwareDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: Text(l10n.pastePlugin),

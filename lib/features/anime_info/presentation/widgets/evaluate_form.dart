@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/features/auth/auth_api.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/shared/models/bangumi/interest_item.dart';
@@ -328,7 +329,7 @@ class _EvaluateFormState extends ConsumerState<InfoEvaluateForm> {
             final isHalfStar =
                 _selectedRate >= halfStarValue && _selectedRate < fullStarValue;
 
-            return GestureDetector(
+            return TvTapTarget(
               onTap: () {
                 setState(() {
                   // 点击逻辑：未选中 -> 半星 -> 满星 -> 未选中
@@ -385,7 +386,7 @@ class _EvaluateFormState extends ConsumerState<InfoEvaluateForm> {
           children: animeInfo.tags.map(
             (tag) {
               final isSelected = _selectedTags.contains(tag.name);
-              return GestureDetector(
+              return TvTapTarget(
                 onTap: () {
                   setState(() {
                     if (isSelected) {

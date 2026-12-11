@@ -1,15 +1,19 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/features/download/domain/download_directory_failure.dart';
 import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
 import 'package:anime_flow/features/download/application/download_directory/download_directory_factory.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/core/settings/app_settings.dart';
 import 'package:anime_flow/core/logger/logger.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/features/download/application/download_directory/download_directory_platform.dart';
 import 'package:anime_flow/features/download/presentation/providers/download_provider.dart';
 import 'package:anime_flow/features/settings/presentation/providers/setting_provider.dart';
 import 'package:anime_flow/shared/widgets/notification_toast.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 class DownloadSettingsPage extends ConsumerStatefulWidget {
   const DownloadSettingsPage({super.key});
@@ -69,7 +73,7 @@ class _DownloadSettingsPageState extends ConsumerState<DownloadSettingsPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SwitchListTile(
+                          SettingsSwitchTile(
                             contentPadding: EdgeInsets.zero,
                             title: Text(l10n.downloadDanmaku),
                             subtitle: Text(l10n.downloadDanmakuDescription),
@@ -166,19 +170,17 @@ class _DownloadSettingsPageState extends ConsumerState<DownloadSettingsPage> {
     }
     setState(() => _selectingDirectory = true);
     try {
-      final granted = await _directoryPlatform.requestAccess();
-      if (!mounted) return;
-      if (!granted) {
-        NotificationToast.show(l10n.downloadLocationPermissionDenied);
-        return;
-      }
-      final selected = await _directoryPlatform.selectDirectory(
-        dialogTitle: l10n.downloadLocation,
-      );
+      final selected = AndroidTv.active
+          ? await _selectTvDownloadDirectory(l10n)
+          : await _selectSystemDownloadDirectory(l10n);
       if (selected == null || selected.trim().isEmpty || !mounted) return;
       final directory = selected.trim();
       try {
-        await _directoryPlatform.verifyWritable(directory);
+        if (AndroidTv.active) {
+          await _directoryPlatform.requireWritableDirectory(directory);
+        } else {
+          await _directoryPlatform.verifyWritable(directory);
+        }
       } on DownloadDirectoryNotWritableException {
         if (mounted) {
           NotificationToast.show(l10n.downloadLocationNotWritable);
@@ -199,6 +201,54 @@ class _DownloadSettingsPageState extends ConsumerState<DownloadSettingsPage> {
     } finally {
       if (mounted) setState(() => _selectingDirectory = false);
     }
+  }
+
+  Future<String?> _selectSystemDownloadDirectory(AppLocalizations l10n) async {
+    final granted = await _directoryPlatform.requestAccess();
+    if (!mounted) return null;
+    if (!granted) {
+      NotificationToast.show(l10n.downloadLocationPermissionDenied);
+      return null;
+    }
+    return _directoryPlatform.selectDirectory(
+        dialogTitle: l10n.downloadLocation);
+  }
+
+  Future<String?> _selectTvDownloadDirectory(AppLocalizations l10n) async {
+    final internal = await getApplicationSupportDirectory();
+    final external =
+        await getExternalStorageDirectories(type: StorageDirectory.downloads);
+    if (!mounted) return null;
+    final current = AppSettings.downloadDirectory;
+    final paths = {
+      p.join(internal.path, 'downloads'),
+      for (final directory in external ?? []) directory.path,
+      if (current.isNotEmpty) current,
+    };
+    return showTvAwareDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.downloadLocationSelect),
+        scrollable: true,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final path in paths)
+              ListTile(
+                leading: const Icon(Icons.folder_outlined),
+                title: Text(path, softWrap: true),
+                onTap: () => Navigator.of(dialogContext).pop(path),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(l10n.cancel),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildConcurrencySetting({
@@ -243,7 +293,7 @@ class _DownloadSettingsPageState extends ConsumerState<DownloadSettingsPage> {
               ),
             ],
           ),
-          SettingsSlider(
+          TvSlider(
               child: Slider(
             value: value.toDouble(),
             min: 1,

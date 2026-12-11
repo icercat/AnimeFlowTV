@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/features/settings/presentation/providers/setting_provider.dart';
@@ -101,7 +102,7 @@ class _PlayerShortcutsPageState extends ConsumerState<PlayerShortcutsPage> {
     setState(() => _capturing = null);
     final backward = action == PlayerShortcutAction.seekBackward;
     final l10n = AppLocalizations.of(context);
-    final seconds = await showSettingsDialog<int>(
+    final seconds = await showTvAwareDialog<int>(
       context: context,
       builder: (_) => _SeekDurationDialog(
         title: backward
@@ -128,7 +129,7 @@ class _PlayerShortcutsPageState extends ConsumerState<PlayerShortcutsPage> {
   Future<void> _editSpeedStep() async {
     setState(() => _capturing = null);
     final l10n = AppLocalizations.of(context);
-    final step = await showSettingsDialog<double>(
+    final step = await showTvAwareDialog<double>(
       context: context,
       builder: (context) => SimpleDialog(
         title: Text(l10n.playerShortcutSpeedStep),

@@ -162,7 +162,11 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
       ref.listen(
         videoUiProvider.select((state) => state.isShowControlsUi),
         (previous, visible) {
-          if (previous == true && !visible) _tvSurfaceFocus.requestFocus();
+          if (previous == true &&
+              !visible &&
+              ModalRoute.of(context)?.isCurrent == true) {
+            _tvSurfaceFocus.requestFocus();
+          }
         },
       );
     }
@@ -236,8 +240,12 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
           // Focus callbacks can run while the widget tree is being updated.
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
+            final popupOpen = ModalRoute.of(context)?.isCurrent == false;
             videoUiStateController.setTvControlsFocused(
-                _tvSurfaceFocus.hasFocus && !_tvSurfaceFocus.hasPrimaryFocus);
+              popupOpen ||
+                  (_tvSurfaceFocus.hasFocus &&
+                      !_tvSurfaceFocus.hasPrimaryFocus),
+            );
           });
         },
         child: player,

@@ -2,10 +2,10 @@ import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/core/constants/assets_path_constants.dart';
 import 'package:anime_flow/core/network/api_path.dart';
 import 'package:anime_flow/core/network/clients/flow_client.dart';
+import 'package:anime_flow/core/network/core/api_signature.dart';
 import 'package:anime_flow/features/auth/auth_api.dart';
 import 'package:anime_flow/shared/navigation/app_navigator_provider.dart';
 import 'package:anime_flow/shared/widgets/network_check_button.dart';
-import 'package:anime_flow/shared/widgets/notification_toast.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -26,6 +26,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   bool _obscurePassword = true;
   bool _isSubmitting = false;
+  String? _loginError;
 
   @override
   void dispose() {
@@ -35,23 +36,32 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Future<void> _submit() async {
-    if (_isSubmitting || !_formKey.currentState!.validate()) return;
+    if (!ApiSignature.isConfigured ||
+        _isSubmitting ||
+        !_formKey.currentState!.validate()) {
+      return;
+    }
 
-    setState(() => _isSubmitting = true);
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      _isSubmitting = true;
+      _loginError = null;
+    });
+    String? errorMessage;
     try {
       await ref.read(accountControllerProvider).login(
             email: _accountController.text.trim(),
             password: _passwordController.text,
           );
-    } on AnimeFlowApiException catch (e) {
-      if (!mounted) return;
-      NotificationToast.show(e.message, title: '提示');
-    } catch (e) {
-      if (!mounted) return;
-      NotificationToast.show(e.toString(), title: '提示');
+    } catch (error) {
+      errorMessage =
+          resolveAnimeFlowErrorMessage(error, fallback: l10n.loginFailed);
     } finally {
       if (mounted) {
-        setState(() => _isSubmitting = false);
+        setState(() {
+          _isSubmitting = false;
+          _loginError = errorMessage;
+        });
       }
     }
   }
@@ -116,6 +126,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
+
+    final loginError =
+        ApiSignature.isConfigured ? _loginError : l10n.loginApiNotConfigured;
 
     return Form(
       key: _formKey,
@@ -194,8 +207,19 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               child: Text(l10n.forgotPassword),
             ),
           ),
+          if (loginError != null)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                loginError,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.error,
+                ),
+              ),
+            ),
           FilledButton.icon(
-            onPressed: _isSubmitting ? null : _submit,
+            onPressed:
+                _isSubmitting || !ApiSignature.isConfigured ? null : _submit,
             icon: _isSubmitting
                 ? const SizedBox(
                     width: 20,

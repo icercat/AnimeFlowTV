@@ -1,3 +1,5 @@
+import 'package:anime_flow/core/utils/android_tv.dart';
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'dart:async';
 import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/core/utils/system_util.dart';
@@ -127,134 +129,162 @@ class _DanmakuTextFieldState extends State<DanmakuTextField>
     widget.onClose?.call();
   }
 
-  Widget _buildStyleMenu(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
-    return MenuAnchor(
-      controller: _styleMenuController,
-      consumeOutsideTap: true,
-      onOpen: () {
-        _styleMenuOpen = true;
-        handleFocusChange();
-      },
-      onClose: () {
-        if (!mounted) return;
-        _styleMenuOpen = false;
-        handleFocusChange();
-      },
-      menuChildren: [
-        Padding(
-          padding: const EdgeInsets.all(12),
-          child: SizedBox(
-            width: 280,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.danmakuDisplayType,
-                    style: Theme.of(context).textTheme.labelLarge),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    for (final (type, label) in [
-                      (1, l10n.scrollingDanmaku),
-                      (5, l10n.topDanmaku),
-                      (4, l10n.bottomDanmaku),
-                    ])
-                      ChoiceChip(
-                        label: Text(label),
-                        selected: _selectedType == type,
-                        showCheckmark: false,
-                        onSelected: (_) => setState(() => _selectedType = type),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(l10n.danmakuColor,
-                    style: Theme.of(context).textTheme.labelLarge),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final color in _colors)
-                      Semantics(
-                        button: true,
-                        selected: color == _selectedColor,
-                        label:
-                            '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}',
-                        child: InkWell(
-                          onTap: () => setState(() => _selectedColor = color),
-                          borderRadius: BorderRadius.circular(8),
-                          child: SizedBox(
-                            width: 64,
-                            height: 40,
-                            child: Center(
-                              child: Container(
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: color,
-                                  border: Border.all(
-                                    color: color == _selectedColor
-                                        ? colorScheme.primary
-                                        : colorScheme.outline,
-                                    width: color == _selectedColor ? 2 : 1,
-                                  ),
-                                ),
-                                child: color == _selectedColor
-                                    ? Icon(Icons.check,
-                                        size: 18,
-                                        color: color.computeLuminance() > 0.5
-                                            ? Colors.black
-                                            : Colors.white)
-                                    : null,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
+  void _setStyleMenuOpen(bool open) {
+    if (!mounted) return;
+    _styleMenuOpen = open;
+    handleFocusChange();
+  }
+
+  Future<void> _openTvStyleMenu() async {
+    if (_styleMenuOpen) return;
+    _setStyleMenuOpen(true);
+    try {
+      await showTvAwareDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(AppLocalizations.of(context).danmakuStyle),
+          scrollable: true,
+          content: StatefulBuilder(
+            builder: (context, setDialogState) => _buildStyleOptions(
+              context,
+              (update) {
+                if (!mounted) return;
+                setState(update);
+                setDialogState(() {});
+              },
             ),
           ),
         ),
-      ],
-      builder: (context, controller, child) => IconButton(
-        tooltip: l10n.danmakuStyle,
-        constraints: const BoxConstraints.tightFor(width: 36, height: 36),
-        padding: EdgeInsets.zero,
-        onPressed: () {
-          if (controller.isOpen) {
-            controller.close();
-          } else {
-            controller.open();
-          }
-        },
-        icon: Stack(
-          clipBehavior: Clip.none,
+      );
+    } finally {
+      _setStyleMenuOpen(false);
+    }
+  }
+
+  Widget _buildStyleOptions(BuildContext context, StateSetter update) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: SizedBox(
+        width: 280,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.text_format, size: 22, color: widget.iconColor),
-            Positioned(
-              right: -2,
-              bottom: 0,
-              child: Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _selectedColor,
-                  border: Border.all(color: colorScheme.outline),
-                ),
-              ),
+            Text(l10n.danmakuDisplayType,
+                style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final (type, label) in [
+                  (1, l10n.scrollingDanmaku),
+                  (5, l10n.topDanmaku),
+                  (4, l10n.bottomDanmaku),
+                ])
+                  ChoiceChip(
+                    label: Text(label),
+                    selected: _selectedType == type,
+                    showCheckmark: false,
+                    onSelected: (_) => update(() => _selectedType = type),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(l10n.danmakuColor,
+                style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final color in _colors)
+                  Semantics(
+                    button: true,
+                    selected: color == _selectedColor,
+                    label:
+                        '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}',
+                    child: InkWell(
+                      onTap: () => update(() => _selectedColor = color),
+                      borderRadius: BorderRadius.circular(8),
+                      child: SizedBox(
+                        width: 64,
+                        height: 40,
+                        child: Center(
+                          child: Container(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: color,
+                              border: Border.all(
+                                color: color == _selectedColor
+                                    ? colorScheme.primary
+                                    : colorScheme.outline,
+                                width: color == _selectedColor ? 2 : 1,
+                              ),
+                            ),
+                            child: color == _selectedColor
+                                ? Icon(Icons.check,
+                                    size: 18,
+                                    color: color.computeLuminance() > 0.5
+                                        ? Colors.black
+                                        : Colors.white)
+                                : null,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildStyleMenu(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+
+    Widget trigger(VoidCallback onPressed) => IconButton(
+          tooltip: l10n.danmakuStyle,
+          constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+          padding: EdgeInsets.zero,
+          onPressed: onPressed,
+          icon: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Icon(Icons.text_format, size: 22, color: widget.iconColor),
+              Positioned(
+                right: -2,
+                bottom: 0,
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _selectedColor,
+                    border: Border.all(color: colorScheme.outline),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+
+    if (AndroidTv.active) return trigger(_openTvStyleMenu);
+    return MenuAnchor(
+      controller: _styleMenuController,
+      consumeOutsideTap: true,
+      onOpen: () => _setStyleMenuOpen(true),
+      onClose: () => _setStyleMenuOpen(false),
+      menuChildren: [_buildStyleOptions(context, setState)],
+      builder: (context, controller, child) =>
+          trigger(controller.isOpen ? controller.close : controller.open),
     );
   }
 
@@ -316,52 +346,56 @@ class _DanmakuTextFieldState extends State<DanmakuTextField>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizeTransition(
-                  axis: Axis.horizontal,
-                  sizeFactor: inputAnimation,
-                  alignment: Alignment.centerRight,
-                  child: FadeTransition(
-                    opacity: inputAnimation,
-                    child: SizedBox(
-                      width: inputWidth,
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 36,
-                            height: 36,
-                            child: _buildStyleMenu(context),
-                          ),
-                          Expanded(
-                            child: TextField(
-                              focusNode: focusNode,
-                              controller: textController,
-                              textInputAction: TextInputAction.send,
-                              textAlignVertical: TextAlignVertical.center,
-                              onSubmitted: (widget.onSend == null || sendLocked)
-                                  ? null
-                                  : (_) => handleSend(),
-                              style: const TextStyle(
-                                fontSize: 14,
-                                height: 1.0,
-                              ),
-                              decoration: InputDecoration(
-                                hintText: sendLocked
-                                    ? l10n.waitToSendDanmaku(
-                                        sendCooldownRemaining)
-                                    : l10n.sendDanmakuHint,
-                                hintStyle: TextStyle(
-                                  color: widget.textColor,
+                ExcludeFocus(
+                  excluding: !widget.inputVisible,
+                  child: SizeTransition(
+                    axis: Axis.horizontal,
+                    sizeFactor: inputAnimation,
+                    alignment: Alignment.centerRight,
+                    child: FadeTransition(
+                      opacity: inputAnimation,
+                      child: SizedBox(
+                        width: inputWidth,
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 36,
+                              height: 36,
+                              child: _buildStyleMenu(context),
+                            ),
+                            Expanded(
+                              child: TextField(
+                                focusNode: focusNode,
+                                controller: textController,
+                                textInputAction: TextInputAction.send,
+                                textAlignVertical: TextAlignVertical.center,
+                                onSubmitted:
+                                    (widget.onSend == null || sendLocked)
+                                        ? null
+                                        : (_) => handleSend(),
+                                style: const TextStyle(
                                   fontSize: 14,
                                   height: 1.0,
                                 ),
-                                border: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 5, vertical: 5),
-                                isDense: true,
+                                decoration: InputDecoration(
+                                  hintText: sendLocked
+                                      ? l10n.waitToSendDanmaku(
+                                          sendCooldownRemaining)
+                                      : l10n.sendDanmakuHint,
+                                  hintStyle: TextStyle(
+                                    color: widget.textColor,
+                                    fontSize: 14,
+                                    height: 1.0,
+                                  ),
+                                  border: InputBorder.none,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 5, vertical: 5),
+                                  isDense: true,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

@@ -1,6 +1,6 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/shared/widgets/top_gradient_mask.dart';
 import 'package:anime_flow/core/utils/android_tv.dart';
-import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsPageBuilder extends StatelessWidget {
@@ -23,38 +23,44 @@ class SettingsPageBuilder extends StatelessWidget {
       );
 }
 
-Future<T?> showSettingsDialog<T>({
-  required BuildContext context,
-  required WidgetBuilder builder,
-  bool barrierDismissible = true,
-}) {
-  if (AndroidTv.active) {
-    return showRemoteDialog<T>(
-      context: context,
-      builder: builder,
-      barrierDismissible: barrierDismissible,
-    );
-  }
-  return showDialog<T>(
-    context: context,
-    builder: builder,
-    barrierDismissible: barrierDismissible,
-  );
-}
+class SettingsSwitchTile extends StatelessWidget {
+  const SettingsSwitchTile({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.onChanged,
+    this.subtitle,
+    this.secondary,
+    this.contentPadding,
+  });
 
-class SettingsSlider extends StatelessWidget {
-  const SettingsSlider({super.key, required this.child});
-
-  final Slider child;
+  final Widget title;
+  final Widget? subtitle;
+  final Widget? secondary;
+  final EdgeInsetsGeometry? contentPadding;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
 
   @override
-  Widget build(BuildContext context) => AndroidTv.active
-      ? MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(navigationMode: NavigationMode.directional),
-          child: child,
-        )
-      : child;
+  Widget build(BuildContext context) {
+    if (AndroidTv.active) {
+      return TvSwitchTile(
+        title: title,
+        subtitle: subtitle,
+        leading: secondary,
+        value: value,
+        onChanged: onChanged,
+      );
+    }
+    return SwitchListTile(
+      title: title,
+      subtitle: subtitle,
+      secondary: secondary,
+      contentPadding: contentPadding,
+      value: value,
+      onChanged: onChanged,
+    );
+  }
 }
 
 class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {

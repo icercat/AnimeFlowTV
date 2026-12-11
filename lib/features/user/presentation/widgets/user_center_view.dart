@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'dart:ui';
 import 'dart:async';
 
@@ -505,7 +506,7 @@ class _UserViewState extends ConsumerState<UserCenterView>
                   case _LoginOverflowAction.downloads:
                     appNavigatorOf(context).openDownload<void>();
                   case _LoginOverflowAction.logout:
-                    showDialog<void>(
+                    showTvAwareDialog<void>(
                       context: context,
                       builder: (dialogContext) => AlertDialog(
                         title: Text(l10n.confirmLogout),

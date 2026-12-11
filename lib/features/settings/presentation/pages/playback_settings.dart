@@ -1,4 +1,4 @@
-import 'package:anime_flow/core/utils/android_tv.dart';
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/features/play/presentation/providers/play_dependencies.dart';
 import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
 import 'package:anime_flow/features/play/presentation/extensions/player_kernel_localization.dart';
@@ -27,12 +27,20 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage> {
   late bool _adBlocker;
   late bool _hardwareDecoder;
   late int _skipDuration;
+  late final TextEditingController _skipDurationController;
   late PlayerKernel _preferredPlayerKernel;
 
   @override
   void initState() {
     super.initState();
     _loadSettings();
+    _skipDurationController = TextEditingController(text: '$_skipDuration');
+  }
+
+  @override
+  void dispose() {
+    _skipDurationController.dispose();
+    super.dispose();
   }
 
   void _loadSettings() {
@@ -92,7 +100,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage> {
                   spacing: 16,
                   children: [
                     _buildSection(l10n.playbackSettings, [
-                      SwitchListTile(
+                      SettingsSwitchTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(l10n.autoNextEpisode),
                         subtitle: Text(l10n.autoNextEpisodeSubtitle),
@@ -104,7 +112,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage> {
                           });
                         },
                       ),
-                      SwitchListTile(
+                      SettingsSwitchTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(l10n.adBlocker),
                         subtitle: Text(l10n.adBlockerSubtitle),
@@ -137,9 +145,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage> {
                           SizedBox(
                             width: 100,
                             child: TextField(
-                              controller: TextEditingController(
-                                text: _skipDuration.toString(),
-                              ),
+                              controller: _skipDurationController,
                               keyboardType: TextInputType.number,
                               textAlign: TextAlign.center,
                               decoration: InputDecoration(
@@ -165,7 +171,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage> {
                       ),
                     ]),
                     _buildSection(l10n.playbackProgress, [
-                      SwitchListTile(
+                      SettingsSwitchTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(l10n.saveEpisodeProgress),
                         subtitle: Text(l10n.saveEpisodeProgressSubtitle),
@@ -177,7 +183,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage> {
                           });
                         },
                       ),
-                      SwitchListTile(
+                      SettingsSwitchTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(l10n.showMiniProgressBar),
                         subtitle: Text(l10n.showMiniProgressBarSubtitle),
@@ -191,7 +197,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage> {
                       ),
                     ]),
                     _buildSection(l10n.playerKernel, [
-                      SwitchListTile(
+                      SettingsSwitchTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(l10n.hardwareDecoding),
                         value: _hardwareDecoder,
@@ -237,7 +243,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage> {
                       ),
                       SliderTheme(
                         data: SliderTheme.of(context).copyWith(trackHeight: 15),
-                        child: SettingsSlider(
+                        child: TvSlider(
                             child: Slider(
                           value: _fastForwardSpeed,
                           min: 1.0,
@@ -277,7 +283,6 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage> {
   Widget _buildPlayerKernelMenu(AppLocalizations l10n) {
     final kernels = ref.read(playbackPlatformProvider).availableKernels;
     return JellyMenu<PlayerKernel>(
-      useRemoteDialog: AndroidTv.active,
       tooltip: l10n.selectPlayerKernel,
       triggerResizeDuration: const Duration(milliseconds: 220),
       triggerBuilder: (context, open) => TextButton(

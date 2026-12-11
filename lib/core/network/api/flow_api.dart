@@ -52,8 +52,7 @@ import 'package:dio/dio.dart';
 class FlowApi {
   static final FlowClient _client = FlowClient.instance;
   static bool get _usePublicCatalog =>
-      AndroidTv.active &&
-      (ApiSignature.appId.isEmpty || ApiSignature.secret.isEmpty);
+      AndroidTv.active && !ApiSignature.isConfigured;
 
   static Future<ResponseBody> openCollectionSyncEvents(
           CancelToken cancelToken) =>
@@ -905,11 +904,16 @@ class FlowApi {
     required String password,
     required String platform,
   }) async {
-    final response = await _client.post(AnimeFlowApi.emailLogin, data: {
-      'email': email,
-      'password': password,
-      'platform': platform,
-    });
+    final response = await _client.post(
+      AnimeFlowApi.emailLogin,
+      includeFlowToken: false,
+      skipFlowTokenRefresh: true,
+      data: {
+        'email': email,
+        'password': password,
+        'platform': platform,
+      },
+    );
     return FlowToken.fromJson(response.data as Map<String, dynamic>);
   }
 

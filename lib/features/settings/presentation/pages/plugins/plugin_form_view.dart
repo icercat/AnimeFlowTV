@@ -1,3 +1,4 @@
+import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/core/crawler/item/anti_crawler_config.dart';
 import 'package:anime_flow/core/crawler/item/api_rule_config.dart';
@@ -206,7 +207,7 @@ class PluginFormView {
         errorText:
             PluginFormFields.apiErrorText(context, form, 'chapterVariables'),
       ),
-      SwitchListTile(
+      SettingsSwitchTile(
         title: Text(l10n.apiEpisodePage),
         value: form.episodePageEnabled,
         onChanged: form.setEpisodePageEnabled,
@@ -305,7 +306,7 @@ class PluginFormView {
 
     return [
       PluginFormFields.sectionTitle(context, l10n.antiCrawlerOptional),
-      SwitchListTile(
+      SettingsSwitchTile(
         title: Text(l10n.enableWebViewCaptcha),
         subtitle: Text(l10n.webViewCaptchaSubtitle),
         value: form.antiEnabled,

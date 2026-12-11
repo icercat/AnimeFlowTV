@@ -1,4 +1,3 @@
-import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/core/settings/rules_mirror.dart';
 import 'package:anime_flow/shared/widgets/jelly_menu.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,7 +26,6 @@ class DownloadMirrorMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return JellyMenu<RulesMirror>(
-      useRemoteDialog: AndroidTv.active,
       tooltip: tooltip,
       enabled: enabled,
       triggerResizeDuration: const Duration(milliseconds: 220),

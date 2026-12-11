@@ -1,4 +1,4 @@
-import 'package:anime_flow/core/utils/android_tv.dart';
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
 import 'package:anime_flow/core/settings/storage_key.dart';
 import 'package:anime_flow/core/settings/app_settings.dart';
@@ -90,7 +90,7 @@ class _DanmakuSettingPageState extends ConsumerState<DanmakuSettingPage> {
                           _buildSection(
                             l10n.danmakuDisplayType,
                             [
-                              SwitchListTile(
+                              SettingsSwitchTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: Text(l10n.scrollingDanmaku),
                                 value: !_hideScroll,
@@ -103,7 +103,7 @@ class _DanmakuSettingPageState extends ConsumerState<DanmakuSettingPage> {
                                   });
                                 },
                               ),
-                              SwitchListTile(
+                              SettingsSwitchTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: Text(l10n.topDanmaku),
                                 value: !_hideTop,
@@ -115,7 +115,7 @@ class _DanmakuSettingPageState extends ConsumerState<DanmakuSettingPage> {
                                   });
                                 },
                               ),
-                              SwitchListTile(
+                              SettingsSwitchTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: Text(l10n.bottomDanmaku),
                                 value: !_hideBottom,
@@ -136,7 +136,7 @@ class _DanmakuSettingPageState extends ConsumerState<DanmakuSettingPage> {
                           _buildSection(
                             l10n.danmakuSourcePlatform,
                             [
-                              SwitchListTile(
+                              SettingsSwitchTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: const Text('Bilibili'),
                                 value: _platformBilibili,
@@ -149,7 +149,7 @@ class _DanmakuSettingPageState extends ConsumerState<DanmakuSettingPage> {
                                   });
                                 },
                               ),
-                              SwitchListTile(
+                              SettingsSwitchTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: const Text('Gamer'),
                                 value: _platformGamer,
@@ -161,7 +161,7 @@ class _DanmakuSettingPageState extends ConsumerState<DanmakuSettingPage> {
                                   });
                                 },
                               ),
-                              SwitchListTile(
+                              SettingsSwitchTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: const Text('弹弹Play'),
                                 value: _platformDanDanPlay,
@@ -182,7 +182,7 @@ class _DanmakuSettingPageState extends ConsumerState<DanmakuSettingPage> {
                           _buildSection(
                             l10n.danmakuStyle,
                             [
-                              SwitchListTile(
+                              SettingsSwitchTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: Text(l10n.showColor),
                                 value: _danmakuColor,
@@ -237,7 +237,7 @@ class _DanmakuSettingPageState extends ConsumerState<DanmakuSettingPage> {
                                   );
                                 },
                               ),
-                              SwitchListTile(
+                              SettingsSwitchTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: Text(l10n.massiveMode),
                                 value: _massiveMode,
@@ -360,7 +360,7 @@ class _DanmakuSettingPageState extends ConsumerState<DanmakuSettingPage> {
             AppSettings.danmakuFont;
         return Column(
           children: [
-            SwitchListTile(
+            SettingsSwitchTile(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.customDanmakuFont),
               value: font.enabled,
@@ -448,7 +448,6 @@ class _DanmakuSettingPageState extends ConsumerState<DanmakuSettingPage> {
   }) {
     final colors = Theme.of(context).colorScheme;
     return JellyMenu<T>(
-      useRemoteDialog: AndroidTv.active,
       tooltip: tooltip,
       trigger: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -576,7 +575,7 @@ class _DanmakuSliderState extends State<_DanmakuSlider> {
           data: SliderTheme.of(context).copyWith(trackHeight: 15),
           child: SizedBox(
             height: kMinInteractiveDimension,
-            child: SettingsSlider(
+            child: TvSlider(
                 child: Slider(
               padding: EdgeInsets.zero,
               value: _value,

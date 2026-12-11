@@ -10,11 +10,13 @@ import 'package:material_ui/material_ui.dart';
 class SearchDetailsContentView extends StatelessWidget {
   final Subject searchData;
   final double itemHeight;
+  final FocusNode? focusNode;
 
   const SearchDetailsContentView({
     super.key,
     required this.searchData,
     required this.itemHeight,
+    this.focusNode,
   });
 
   @override
@@ -25,6 +27,7 @@ class SearchDetailsContentView extends StatelessWidget {
     return SizedBox(
       height: itemHeight,
       child: InkWell(
+        focusNode: focusNode,
         onTap: () {
           appNavigatorOf(context).openAnimeInfoFromExtra<void>(InfoRouteExtra(
             id: searchData.id,

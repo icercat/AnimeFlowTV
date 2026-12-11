@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
 import 'dart:math' as math;
 
@@ -626,7 +627,7 @@ class _FontDeleteConfirm {
     required String fontName,
     required bool isSelected,
   }) async {
-    final confirmed = await showSettingsDialog<bool>(
+    final confirmed = await showTvAwareDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(AppLocalizations.of(ctx).deleteFont),

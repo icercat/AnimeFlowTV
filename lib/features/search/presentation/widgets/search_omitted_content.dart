@@ -7,10 +7,12 @@ import 'package:material_ui/material_ui.dart';
 /// 简洁View（海报卡片）
 class SearchOmittedContent extends StatelessWidget {
   final Subject searchData;
+  final FocusNode? focusNode;
 
   const SearchOmittedContent({
     super.key,
     required this.searchData,
+    this.focusNode,
   });
 
   @override
@@ -18,6 +20,7 @@ class SearchOmittedContent extends StatelessWidget {
     return ClipRRect(
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
+            focusNode: focusNode,
             onTap: () {
               appNavigatorOf(context).openAnimeInfoFromExtra<void>(
                   InfoRouteExtra(

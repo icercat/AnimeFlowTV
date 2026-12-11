@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PlayerProgressBar extends StatelessWidget {
@@ -82,13 +83,15 @@ class PlayerProgressBar extends StatelessWidget {
                 thumbColor: Theme.of(context).colorScheme.primary,
                 trackShape: _CustomTrackShape(),
               ),
-              child: Slider(
-                value: value.clamp(0.0, max > 0 ? max : 1.0),
-                min: 0.0,
-                max: max > 0 ? max : 1.0,
-                onChangeStart: onChangeStart,
-                onChanged: onChanged,
-                onChangeEnd: onChangeEnd,
+              child: TvSlider(
+                child: Slider(
+                  value: value.clamp(0.0, max > 0 ? max : 1.0),
+                  min: 0.0,
+                  max: max > 0 ? max : 1.0,
+                  onChangeStart: onChangeStart,
+                  onChanged: onChanged,
+                  onChangeEnd: onChangeEnd,
+                ),
               ),
             ),
           ],

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:anime_flow/app/localization/app_localizations.dart';
+import 'package:anime_flow/core/utils/android_tv.dart';
 import 'package:anime_flow/features/search/presentation/providers/search_controller.dart';
 import 'package:anime_flow/features/search/presentation/widgets/search_details_content.dart';
 import 'package:anime_flow/features/search/presentation/widgets/search_omitted_content.dart';
@@ -8,6 +9,7 @@ import 'package:anime_flow/shared/navigation/app_navigator_provider.dart';
 import 'package:anime_flow/shared/widgets/no_more_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -25,7 +27,15 @@ class _SearchPageState extends ConsumerState<SearchPage>
     with SingleTickerProviderStateMixin {
   final TextEditingController searchController = TextEditingController();
   final ScrollController scrollController = ScrollController();
-  final FocusNode searchFocusNode = FocusNode();
+  late final searchFocusNode = FocusNode(
+    debugLabel: 'Search input',
+    onKeyEvent: AndroidTv.active ? _onSearchInputKey : null,
+  );
+  final _firstSuggestionFocus =
+      FocusNode(debugLabel: 'First search suggestion');
+  final _firstHistoryFocus = FocusNode(debugLabel: 'First search history');
+  final _firstResultFocus = FocusNode(debugLabel: 'First search result');
+  String _lastSuggestionText = '';
   bool _isDetailsContent = true;
 
   /// 搜索建议防抖用
@@ -67,6 +77,9 @@ class _SearchPageState extends ConsumerState<SearchPage>
     searchController.dispose();
     scrollController.dispose();
     searchFocusNode.dispose();
+    _firstSuggestionFocus.dispose();
+    _firstHistoryFocus.dispose();
+    _firstResultFocus.dispose();
     suggestionDebounce?.cancel();
     super.dispose();
   }
@@ -74,8 +87,10 @@ class _SearchPageState extends ConsumerState<SearchPage>
   /// 搜索建议
   void fetchSearchSuggestions() {
     if (_suppressSuggestions) return;
-    suggestionDebounce?.cancel();
     final keyword = searchController.text;
+    if (keyword == _lastSuggestionText) return;
+    _lastSuggestionText = keyword;
+    suggestionDebounce?.cancel();
     suggestionDebounce = Timer(const Duration(seconds: 1), () {
       if (keyword.trim().isEmpty) {
         ref
@@ -89,6 +104,36 @@ class _SearchPageState extends ConsumerState<SearchPage>
     });
   }
 
+  KeyEventResult _onSearchInputKey(FocusNode node, KeyEvent event) {
+    if (!node.hasPrimaryFocus ||
+        event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.arrowDown) {
+      return KeyEventResult.ignored;
+    }
+    for (final target in [
+      _firstSuggestionFocus,
+      _firstHistoryFocus,
+      _firstResultFocus,
+    ]) {
+      if (target.parent != null && target.canRequestFocus) {
+        FocusTraversalPolicy.defaultTraversalRequestFocusCallback(target);
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
+  }
+
+  KeyEventResult _onFirstSearchItemKey(FocusNode _, KeyEvent event) {
+    if (event is KeyDownEvent &&
+        event.logicalKey == LogicalKeyboardKey.arrowUp &&
+        (_firstSuggestionFocus.hasPrimaryFocus ||
+            _firstHistoryFocus.hasPrimaryFocus)) {
+      searchFocusNode.requestFocus();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
   void _cancelSearchSuggestions() {
     suggestionDebounce?.cancel();
     suggestionDebounce = null;
@@ -97,13 +142,29 @@ class _SearchPageState extends ConsumerState<SearchPage>
 
   /// 写入关键词并搜索（不触发搜索建议接口）
   Future<void> _searchWithKeyword(String keyword) async {
+    if (keyword.trim().isEmpty) return;
     searchFocusNode.unfocus();
     _cancelSearchSuggestions();
     _lastAutoLoadAttempt = null;
     _suppressSuggestions = true;
     searchController.text = keyword;
+    _lastSuggestionText = keyword;
     _suppressSuggestions = false;
     await ref.read(searchPageControllerProvider.notifier).search(keyword);
+    if (!mounted || !AndroidTv.active || searchController.text != keyword) {
+      return;
+    }
+    if (scrollController.hasClients) scrollController.jumpTo(0);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          ModalRoute.of(context)?.isCurrent != true ||
+          searchFocusNode.hasPrimaryFocus ||
+          _firstResultFocus.parent == null) {
+        return;
+      }
+      FocusTraversalPolicy.defaultTraversalRequestFocusCallback(
+          _firstResultFocus);
+    });
   }
 
   void _loadMoreIfViewportIsNotFilled(SearchPageState searchState) {
@@ -169,6 +230,32 @@ class _SearchPageState extends ConsumerState<SearchPage>
         ? _calculateDetailsCount(screenWidth)
         : _calculateOmittedCount(effectiveWidth);
     const double detailsItemHeight = 160.0;
+    final resultItems = searchState.searchResults?.data;
+    final gridDelegate = _isDetailsContent
+        ? SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            crossAxisSpacing: 16,
+            mainAxisSpacing: 16,
+            mainAxisExtent: detailsItemHeight,
+          )
+        : SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            crossAxisSpacing: 16,
+            mainAxisSpacing: 16,
+            childAspectRatio: 2 / 3,
+          );
+    Widget buildResult(BuildContext context, int index) {
+      final searchData = resultItems![index];
+      final focusNode =
+          AndroidTv.active && index == 0 ? _firstResultFocus : null;
+      return _isDetailsContent
+          ? SearchDetailsContentView(
+              searchData: searchData,
+              itemHeight: detailsItemHeight,
+              focusNode: focusNode,
+            )
+          : SearchOmittedContent(searchData: searchData, focusNode: focusNode);
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -202,7 +289,8 @@ class _SearchPageState extends ConsumerState<SearchPage>
               const SliverFillRemaining(
                 child: Center(child: CircularProgressIndicator()),
               )
-            else if (searchState.searchResults == null)
+            else if (searchState.searchResults == null ||
+                (AndroidTv.active && searchState.searchSuggestions.isNotEmpty))
               if (searchState.searchSuggestions.isNotEmpty)
                 SliverToBoxAdapter(
                   child: Center(
@@ -211,27 +299,36 @@ class _SearchPageState extends ConsumerState<SearchPage>
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 8),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.searchSuggestions,
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Theme.of(context).colorScheme.onSurface,
+                        child: Focus(
+                          canRequestFocus: false,
+                          onKeyEvent:
+                              AndroidTv.active ? _onFirstSearchItemKey : null,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.searchSuggestions,
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color:
+                                      Theme.of(context).colorScheme.onSurface,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 8),
-                            for (var suggestion
-                                in searchState.searchSuggestions)
-                              ListTile(
-                                title: Text(suggestion),
-                                onTap: () {
-                                  unawaited(_searchWithKeyword(suggestion));
-                                },
-                              )
-                          ],
+                              const SizedBox(height: 8),
+                              for (final (index, suggestion)
+                                  in searchState.searchSuggestions.indexed)
+                                ListTile(
+                                  focusNode: AndroidTv.active && index == 0
+                                      ? _firstSuggestionFocus
+                                      : null,
+                                  title: Text(suggestion),
+                                  onTap: () {
+                                    unawaited(_searchWithKeyword(suggestion));
+                                  },
+                                )
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -280,70 +377,72 @@ class _SearchPageState extends ConsumerState<SearchPage>
                       ),
                     ),
                   ),
-                  // 搜索结果列表
-                  SliverToBoxAdapter(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: maxWidth),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 300),
-                              switchInCurve: Curves.easeInOut,
-                              switchOutCurve: Curves.easeInOut,
-                              child: GridView.builder(
-                                key: ValueKey(_isDetailsContent),
-                                padding: EdgeInsets.only(
-                                  left: 10,
-                                  right: 10,
-                                  bottom: MediaQuery.of(context).padding.bottom,
+                  if (AndroidTv.active) ...[
+                    SliverPadding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: (screenWidth > maxWidth
+                                ? (screenWidth - maxWidth) / 2
+                                : 0) +
+                            10,
+                      ),
+                      sliver: SliverGrid.builder(
+                        gridDelegate: gridDelegate,
+                        itemCount: resultItems!.length,
+                        itemBuilder: buildResult,
+                      ),
+                    ),
+                    if (searchState.hasMore && searchState.isSearching)
+                      const SliverToBoxAdapter(
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else if (!searchState.hasMore)
+                      const SliverToBoxAdapter(
+                        child: NoMoreIndicator(
+                          padding: EdgeInsets.symmetric(vertical: 20),
+                        ),
+                      ),
+                  ] else
+                    SliverToBoxAdapter(
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: maxWidth),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 300),
+                                switchInCurve: Curves.easeInOut,
+                                switchOutCurve: Curves.easeInOut,
+                                child: GridView.builder(
+                                  key: ValueKey(_isDetailsContent),
+                                  padding: EdgeInsets.only(
+                                    left: 10,
+                                    right: 10,
+                                    bottom:
+                                        MediaQuery.of(context).padding.bottom,
+                                  ),
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  gridDelegate: gridDelegate,
+                                  itemCount: resultItems!.length,
+                                  itemBuilder: buildResult,
                                 ),
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                gridDelegate: _isDetailsContent
-                                    ? SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: crossAxisCount,
-                                        crossAxisSpacing: 16,
-                                        mainAxisSpacing: 16,
-                                        mainAxisExtent: detailsItemHeight,
-                                      )
-                                    : SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: crossAxisCount,
-                                        crossAxisSpacing: 16,
-                                        mainAxisSpacing: 16,
-                                        childAspectRatio: 2 / 3,
-                                      ),
-                                itemCount:
-                                    searchState.searchResults!.data.length,
-                                itemBuilder: (context, index) {
-                                  final searchData =
-                                      searchState.searchResults!.data[index];
-                                  return _isDetailsContent
-                                      ? SearchDetailsContentView(
-                                          searchData: searchData,
-                                          itemHeight: detailsItemHeight,
-                                        )
-                                      : SearchOmittedContent(
-                                          searchData: searchData,
-                                        );
-                                },
                               ),
-                            ),
-                            if (searchState.hasMore && searchState.isSearching)
-                              const Padding(
-                                padding: EdgeInsets.all(8.0),
-                                child: CircularProgressIndicator(),
-                              )
-                            else if (!searchState.hasMore)
-                              const NoMoreIndicator(
-                                padding: EdgeInsets.symmetric(vertical: 20),
-                              ),
-                          ],
+                              if (searchState.hasMore &&
+                                  searchState.isSearching)
+                                const Padding(
+                                  padding: EdgeInsets.all(8.0),
+                                  child: CircularProgressIndicator(),
+                                )
+                              else if (!searchState.hasMore)
+                                const NoMoreIndicator(
+                                  padding: EdgeInsets.symmetric(vertical: 20),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
                 ],
               ),
           ],
@@ -432,32 +531,39 @@ class _SearchPageState extends ConsumerState<SearchPage>
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1400),
-                child: Column(
-                  children: List.generate(
-                    searchHistory.length,
-                    (index) {
-                      final history = searchHistory[index];
-                      return Card(
-                        elevation: 0,
-                        margin: const EdgeInsets.only(bottom: 8),
-                        child: ListTile(
-                          leading: const Icon(Icons.history),
-                          title: Text(history.keyword),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.close, size: 20),
-                            onPressed: () async {
-                              await ref
-                                  .read(searchPageControllerProvider.notifier)
-                                  .removeSearchHistory(history.keyword);
+                child: Focus(
+                  canRequestFocus: false,
+                  onKeyEvent: AndroidTv.active ? _onFirstSearchItemKey : null,
+                  child: Column(
+                    children: List.generate(
+                      searchHistory.length,
+                      (index) {
+                        final history = searchHistory[index];
+                        return Card(
+                          elevation: 0,
+                          margin: const EdgeInsets.only(bottom: 8),
+                          child: ListTile(
+                            focusNode: AndroidTv.active && index == 0
+                                ? _firstHistoryFocus
+                                : null,
+                            leading: const Icon(Icons.history),
+                            title: Text(history.keyword),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.close, size: 20),
+                              onPressed: () async {
+                                await ref
+                                    .read(searchPageControllerProvider.notifier)
+                                    .removeSearchHistory(history.keyword);
+                              },
+                              tooltip: l10n.delete,
+                            ),
+                            onTap: () {
+                              unawaited(_searchWithKeyword(history.keyword));
                             },
-                            tooltip: l10n.delete,
                           ),
-                          onTap: () {
-                            unawaited(_searchWithKeyword(history.keyword));
-                          },
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),

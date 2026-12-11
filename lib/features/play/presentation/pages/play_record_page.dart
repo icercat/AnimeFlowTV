@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/core/logger/app_log.dart';
 import 'package:anime_flow/features/play/presentation/providers/play_history_provider.dart';
 import 'package:anime_flow/shared/navigation/app_navigator_provider.dart';
@@ -66,7 +67,7 @@ class _PlayRecordPageState extends ConsumerState<PlayRecordPage> {
   Future<void> _confirmAndSyncPendingRecords() async {
     if (_isSyncing) return;
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showTvAwareDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.confirm),
@@ -118,7 +119,7 @@ class _PlayRecordPageState extends ConsumerState<PlayRecordPage> {
   Future<void> _confirmAndClearLocalRecords() async {
     if (_isClearing) return;
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showTvAwareDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.confirm),

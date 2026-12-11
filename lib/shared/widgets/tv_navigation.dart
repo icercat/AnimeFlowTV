@@ -1,5 +1,43 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Settings columns use up/down between rows and left/right within a row.
+class TvSettingsTraversalPolicy extends ReadingOrderTraversalPolicy {
+  @override
+  bool inDirection(FocusNode currentNode, TraversalDirection direction) {
+    if (direction != TraversalDirection.left &&
+        direction != TraversalDirection.right) {
+      return super.inDirection(currentNode, direction);
+    }
+    final origin = currentNode.context;
+    if (origin == null || !origin.mounted) return false;
+    final from = currentNode.rect;
+    final toRight = direction == TraversalDirection.right;
+    FocusNode? nearest;
+    var distance = double.infinity;
+    for (final target in currentNode.nearestScope?.traversalDescendants ??
+        const <FocusNode>[]) {
+      if (target == currentNode || target is FocusScopeNode) continue;
+      final box = target.context?.findRenderObject();
+      if (box is! RenderBox || !box.hasSize || box.size.isEmpty) continue;
+      final rect = target.rect;
+      if ((rect.center.dy - from.center.dy).abs() >
+          math.min(rect.height, from.height) / 2) {
+        continue;
+      }
+      final gap = toRight ? rect.left - from.right : from.left - rect.right;
+      if (gap >= -1 && gap < distance) {
+        nearest = target;
+        distance = gap;
+      }
+    }
+    if (nearest == null) return false;
+    requestFocusCallback(nearest);
+    return true;
+  }
+}
 
 /// Keeps directional navigation within a region until it reaches an edge.
 class TvFocusZone extends StatelessWidget {

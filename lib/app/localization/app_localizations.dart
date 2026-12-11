@@ -2726,6 +2726,18 @@ abstract class AppLocalizations {
   /// **'复制网站'**
   String get copyWebsite;
 
+  /// No description provided for @loginFailed.
+  ///
+  /// In zh_Hans, this message translates to:
+  /// **'登录失败，请重试。'**
+  String get loginFailed;
+
+  /// No description provided for @loginApiNotConfigured.
+  ///
+  /// In zh_Hans, this message translates to:
+  /// **'此版本未配置 AnimeFlow API 签名。请使用已获授权的版本登录。'**
+  String get loginApiNotConfigured;
+
   /// No description provided for @loginSuccess.
   ///
   /// In zh_Hans, this message translates to:

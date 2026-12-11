@@ -86,6 +86,7 @@ class _TvSettingsColumns extends StatefulWidget {
 class _TvSettingsColumnsState extends State<_TvSettingsColumns> {
   final _menu = FocusScopeNode(debugLabel: 'TV settings categories');
   final _details = FocusScopeNode(debugLabel: 'TV settings details');
+  final _detailsTraversal = TvSettingsTraversalPolicy();
 
   @override
   void dispose() {
@@ -111,8 +112,14 @@ class _TvSettingsColumnsState extends State<_TvSettingsColumns> {
           Expanded(
             child: TvFocusZone(
               node: _details,
-              exits: {TraversalDirection.left: () => TvFocusZone.focus(_menu)},
-              child: widget.details,
+              exits: {
+                TraversalDirection.left: () => TvFocusZone.focus(_menu),
+                TraversalDirection.right: () {},
+              },
+              child: FocusTraversalGroup(
+                policy: _detailsTraversal,
+                child: widget.details,
+              ),
             ),
           ),
         ],

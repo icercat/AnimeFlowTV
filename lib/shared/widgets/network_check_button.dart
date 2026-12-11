@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/core/utils/network_util.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -71,7 +72,7 @@ class _NetworkCheckButtonState extends State<NetworkCheckButton> {
         }
       }
 
-      await showDialog<void>(
+      await showTvAwareDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: Text(
@@ -112,9 +113,8 @@ class _NetworkCheckButtonState extends State<NetworkCheckButton> {
         IconButton(
           tooltip: '检测 $_displayLabel 网络',
           visualDensity: VisualDensity.compact,
-          onPressed: _checking
-              ? null
-              : () => _checkNetwork(showResultDialog: true),
+          onPressed:
+              _checking ? null : () => _checkNetwork(showResultDialog: true),
           icon: _checking
               ? const SizedBox(
                   width: 20,

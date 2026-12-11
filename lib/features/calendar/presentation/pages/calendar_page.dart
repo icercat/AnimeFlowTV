@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/core/constants/layout_constant.dart';
 import 'package:anime_flow/core/constants/assets_path_constants.dart';
@@ -172,7 +173,7 @@ class _CalendarPageState extends State<CalendarPage>
   }
 
   Future<void> _showSeasonFilter(BuildContext context) async {
-    final selected = await showModalBottomSheet<({int year, int month})>(
+    final selected = await showTvAwareBottomSheet<({int year, int month})>(
       context: context,
       isScrollControlled: true,
       showDragHandle: false,
@@ -615,9 +616,7 @@ class _CalendarPageState extends State<CalendarPage>
                   trailingIcon: type == selected
                       ? Icon(Icons.check, size: 18, color: colors.primary)
                       : null,
-                  onPressed: type == selected
-                      ? null
-                      : () => select(type),
+                  onPressed: type == selected ? null : () => select(type),
                   child: Text(type.label),
                 ),
             ],
@@ -640,7 +639,7 @@ class _CalendarPageState extends State<CalendarPage>
         : _CalendarTagFilterType.include;
     // 保留其他季度已选标签，方便查看和取消持久化的选项。
     final tags = {...availableTags, ...included, ...excluded}.toList()..sort();
-    final result = await showModalBottomSheet<
+    final result = await showTvAwareBottomSheet<
         ({Set<String> included, Set<String> excluded})>(
       context: context,
       isScrollControlled: true,

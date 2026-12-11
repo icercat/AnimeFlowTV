@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'dart:math' as math;
 
 import 'package:anime_flow/app/localization/app_localizations.dart';
@@ -253,7 +254,7 @@ class _EpisodeDownloadButtonState
   Future<void> _open() async {
     setState(() => _opening = true);
     try {
-      await showDialog<bool>(
+      await showTvAwareDialog<bool>(
         context: context,
         builder: (_) => DownloadResourceDialog(
           subjectName: widget.subjectName,

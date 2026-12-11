@@ -1431,6 +1431,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyWebsite => 'Copy website link';
 
   @override
+  String get loginFailed => 'Login failed. Please try again.';
+
+  @override
+  String get loginApiNotConfigured =>
+      'This build has no AnimeFlow API signing configuration. Account login requires an authorized build.';
+
+  @override
   String get loginSuccess => 'Logged in successfully';
 
   @override

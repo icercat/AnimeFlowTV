@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:anime_flow/core/logger/logger.dart';
 import 'package:anime_flow/core/auth/models/captcha_item.dart';
 import 'package:anime_flow/shared/models/flow/flow_users.dart';
@@ -20,11 +22,16 @@ final accountControllerProvider = Provider((ref) => AccountController(ref));
 
 /// Stateless account commands, including credential persistence and session updates.
 class AccountController {
-  AccountController(this._ref, {EmailLoginFn? emailLogin})
-      : _emailLogin = emailLogin ?? FlowApi.emailLoginService;
+  AccountController(
+    this._ref, {
+    EmailLoginFn? emailLogin,
+    Future<void> Function()? heartbeat,
+  })  : _emailLogin = emailLogin ?? FlowApi.emailLoginService,
+        _heartbeat = heartbeat ?? PresenceService.instance.heartbeatNow;
 
   final Ref _ref;
   final EmailLoginFn _emailLogin;
+  final Future<void> Function() _heartbeat;
 
   /// A successful login updates the session even if its page has been closed.
   Future<FlowToken> login(
@@ -35,8 +42,8 @@ class AccountController {
       platform: SystemUtil.getDevice().toUpperCase(),
     );
     await _ref.read(flowTokenRepositoryProvider).saveToken(token);
-    await PresenceService.instance.heartbeatNow();
     invalidateAuthSession(_ref);
+    unawaited(_heartbeat());
     return token;
   }
 

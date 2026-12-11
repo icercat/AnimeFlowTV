@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
@@ -71,7 +72,7 @@ class _FavoriteWallpapersPageState
   Future<void> _remove(SubjectWallpaper subject) async {
     final revision = ref.read(authSessionRevisionProvider);
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showTvAwareDialog<bool>(
       context: context,
       builder: (dialogContext) =>
           AlertDialog(

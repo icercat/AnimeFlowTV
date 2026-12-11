@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/features/auth/application/user_oauth_controller.dart';
 import 'package:anime_flow/features/auth/application/user_oauth_state.dart';
 import 'package:anime_flow/shared/navigation/app_navigator_provider.dart';
@@ -35,7 +36,7 @@ class _OAuthCallbackPageState extends ConsumerState<OAuthCallbackPage> {
       if (!mounted) return;
 
       if (!result.success && result.errorMessage != null) {
-        await showDialog<void>(
+        await showTvAwareDialog<void>(
           context: context,
           barrierDismissible: false,
           builder: (dialogContext) => AlertDialog(
@@ -57,7 +58,7 @@ class _OAuthCallbackPageState extends ConsumerState<OAuthCallbackPage> {
     } catch (e, st) {
       LiggLogger().e('OAuth 回调处理失败', error: e, stackTrace: st);
       if (!mounted) return;
-      await showDialog<void>(
+      await showTvAwareDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('授权处理失败'),

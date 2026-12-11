@@ -52,6 +52,7 @@ app.*.map.json
 # Eclipse/Gradle Buildship
 .settings/
 /devtools_options.yaml
+/dart_defines.json
 /.cursor/
 /.codegraph/
 # Widget Preview related

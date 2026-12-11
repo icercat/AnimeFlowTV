@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/core/logger/logger.dart';
@@ -102,7 +103,7 @@ class _ErrorLogsPageState extends State<ErrorLogsPage> {
   }
 
   Future<void> _clearLogs(AppLocalizations l10n) async {
-    final confirmed = await showSettingsDialog<bool>(
+    final confirmed = await showTvAwareDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.errorLogsClear),

@@ -475,6 +475,8 @@
   "openInBrowser": "Open in browser",
   "downloadCover": "Download cover",
   "copyWebsite": "Copy website link",
+  "loginFailed": "Login failed. Please try again.",
+  "loginApiNotConfigured": "This build has no AnimeFlow API signing configuration. Account login requires an authorized build.",
   "loginSuccess": "Logged in successfully",
   "welcomeTo": "Welcome to ",
   "loginToManageCollection": "Log in to manage your collection",

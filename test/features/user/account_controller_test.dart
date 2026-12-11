@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:anime_flow/core/auth/models/flow_token.dart';
 import 'package:anime_flow/features/auth/application/account_provider.dart';
 import 'package:anime_flow/features/auth/auth_api.dart';
@@ -67,6 +69,40 @@ void main() {
       expect(container.read(authSessionRevisionProvider), 1);
       expect((await container.read(currentFlowTokenProvider.future))?.sessionId,
           'session');
+    });
+
+    test('login updates the session while the presence request is pending',
+        () async {
+      final repository = _FakeFlowTokenRepository();
+      final pendingHeartbeat = Completer<void>();
+      var heartbeatStarted = false;
+      final container = ProviderContainer(overrides: [
+        flowTokenRepositoryProvider.overrideWithValue(repository),
+        accountControllerProvider.overrideWith((ref) => AccountController(
+              ref,
+              emailLogin: (
+                      {required email,
+                      required password,
+                      required platform}) async =>
+                  _token(),
+              heartbeat: () {
+                heartbeatStarted = true;
+                return pendingHeartbeat.future;
+              },
+            )),
+      ]);
+      addTearDown(container.dispose);
+      addTearDown(pendingHeartbeat.complete);
+
+      expect(await container.read(isLoggedInProvider.future), isFalse);
+      await container
+          .read(accountControllerProvider)
+          .login(email: 'user@example.com', password: 'secret')
+          .timeout(const Duration(seconds: 2));
+
+      expect(heartbeatStarted, isTrue);
+      expect(pendingHeartbeat.isCompleted, isFalse);
+      expect(await container.read(isLoggedInProvider.future), isTrue);
     });
   });
 }

@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/features/play/application/play_session.dart';
 import 'package:anime_flow/features/play/presentation/providers/play_session_provider.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
@@ -170,7 +171,7 @@ class _DanmakuCardState extends ConsumerState<DanmakuCard>
                           TextButton(
                             onPressed: () {
                               danmakuFieldController.text = subjectName;
-                              showDialog<void>(
+                              showTvAwareDialog<void>(
                                 context: context,
                                 builder: (_) => danmakuDialog,
                               );
@@ -414,7 +415,7 @@ class _DanmakuCardState extends ConsumerState<DanmakuCard>
   ) {
     int? switchingEpisodeId;
     String? switchError;
-    showDialog(
+    showTvAwareDialog(
       context: context,
       builder: (BuildContext context) => StatefulBuilder(
         builder: (context, setEpisodeState) {

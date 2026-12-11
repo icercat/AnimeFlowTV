@@ -9,6 +9,7 @@ class ApiSignature {
   static const String appId = String.fromEnvironment('ANIME_FLOW_APP_ID');
 
   static const String secret = String.fromEnvironment('ANIME_FLOW_SECRET');
+  static const bool isConfigured = appId != '' && secret != '';
 
   static Map<String, dynamic> headers(String path) {
     final signPath = _normalizePath(path);

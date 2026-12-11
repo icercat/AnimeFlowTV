@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/core/constants/constants.dart';
 import 'package:anime_flow/core/logger/logger.dart';
@@ -32,7 +33,7 @@ class EpisodesDrawerView extends ConsumerStatefulWidget {
     required ValueChanged<List<EpisodeData>> onDownloadEpisodes,
   }) {
     final providerContainer = ProviderScope.containerOf(context);
-    showModalBottomSheet<void>(
+    showTvAwareBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

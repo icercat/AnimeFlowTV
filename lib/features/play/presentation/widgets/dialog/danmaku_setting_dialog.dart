@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/features/play/application/play_session.dart';
 import 'package:anime_flow/core/constants/assets_path_constants.dart';
 import 'package:anime_flow/features/play/presentation/widgets/danmaku/canvas_danmaku_adapter.dart';
@@ -66,17 +67,19 @@ class _DanmakuOptionSliderState extends State<_DanmakuOptionSlider> {
         ),
         SliderTheme(
           data: SliderTheme.of(context).copyWith(trackHeight: 15),
-          child: Slider(
-            padding: EdgeInsets.zero,
-            value: _value,
-            min: widget.min,
-            max: widget.max,
-            divisions: widget.divisions,
-            label: label,
-            onChanged: (value) {
-              setState(() => _value = value);
-              widget.onChanged(value);
-            },
+          child: TvSlider(
+            child: Slider(
+              padding: EdgeInsets.zero,
+              value: _value,
+              min: widget.min,
+              max: widget.max,
+              divisions: widget.divisions,
+              label: label,
+              onChanged: (value) {
+                setState(() => _value = value);
+                widget.onChanged(value);
+              },
+            ),
           ),
         ),
       ],
@@ -211,7 +214,8 @@ class _DanmakuSettingState extends ConsumerState<DanmakuSettingDialog> {
                       Flexible(
                         child: Padding(
                           padding: const EdgeInsets.only(top: 12, bottom: 16),
-                          child: _buildChineseModeMenu(l10n, danmakuChineseMode),
+                          child:
+                              _buildChineseModeMenu(l10n, danmakuChineseMode),
                         ),
                       ),
                     ],

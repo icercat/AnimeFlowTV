@@ -417,53 +417,34 @@ class _BottomControlsContent extends ConsumerWidget {
                     onPressed: () {
                       final container =
                           ProviderScope.containerOf(context, listen: false);
-                      showGeneralDialog(
+                      showPlayerSettingsSheet(
                         context: context,
-                        barrierDismissible: true,
-                        barrierLabel: 'EpisodesDialog',
-                        barrierColor: Colors.black54,
-                        transitionDuration: const Duration(milliseconds: 300),
-                        transitionBuilder:
-                            (context, animation, secondaryAnimation, child) {
-                          return SlideTransition(
-                            position: Tween<Offset>(
-                              begin: const Offset(1, 0),
-                              end: Offset.zero,
-                            ).animate(CurvedAnimation(
-                              parent: animation,
-                              curve: Curves.easeOut,
-                            )),
-                            child: child,
-                          );
-                        },
-                        pageBuilder:
-                            (dialogContext, animation, secondaryAnimation) {
-                          return PlayerDialogScope(
-                            parent: container,
-                            child: EpisodesDialog(
-                              isSelectedIcon: Consumer(
-                                builder: (context, ref, _) {
-                                  final playing = ref.watch(
-                                    playStateProvider.select(
-                                      (s) => s.playing,
-                                    ),
-                                  );
-                                  return LoadingAnimation(
-                                    size: 30,
-                                    isPlaying: playing,
-                                  );
-                                },
-                              ),
-                              onEpisodeLongPress: (episode) {
-                                _updateEpisodeWatched(
-                                  dialogContext,
-                                  container,
-                                  episode,
+                        label: l10n.episodeSelection,
+                        forceSide: true,
+                        onOpen: videoUiStateController.cancelUiTimer,
+                        onClose:
+                            videoUiStateController.restartControlsAutoHideTimer,
+                        child: Builder(builder: (dialogContext) {
+                          return EpisodesDialog(
+                            isSelectedIcon: Consumer(
+                              builder: (context, ref, _) {
+                                final playing = ref.watch(
+                                  playStateProvider.select((s) => s.playing),
+                                );
+                                return LoadingAnimation(
+                                  size: 30,
+                                  isPlaying: playing,
                                 );
                               },
                             ),
+                            onEpisodeLongPress: (episode) =>
+                                _updateEpisodeWatched(
+                              dialogContext,
+                              container,
+                              episode,
+                            ),
                           );
-                        },
+                        }),
                       );
                     },
                     child: Text(l10n.episodeSelection),

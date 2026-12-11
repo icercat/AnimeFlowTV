@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/features/download/domain/download_directory_failure.dart';
 import 'package:anime_flow/shared/models/player/play/offline_episode.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
@@ -399,7 +400,7 @@ class _DownloadEpisodeTileState extends ConsumerState<_DownloadEpisodeTile> {
     final l10n = AppLocalizations.of(context);
     final colorScheme = Theme.of(context).colorScheme;
     final episodeTitle = _episodeTitle(l10n, episode);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showTvAwareDialog<bool>(
       context: context,
       builder: (context) {
         return AlertDialog(

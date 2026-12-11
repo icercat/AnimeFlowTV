@@ -475,6 +475,8 @@
   "openInBrowser": "在瀏覽器中查看",
   "downloadCover": "下載封面",
   "copyWebsite": "複製網站連結",
+  "loginFailed": "登入失敗，請重試。",
+  "loginApiNotConfigured": "此版本缺少 AnimeFlow API 簽章設定。請使用已獲授權的版本登入。",
   "loginSuccess": "登入成功",
   "welcomeTo": "歡迎來到 ",
   "loginToManageCollection": "登入後管理收藏",

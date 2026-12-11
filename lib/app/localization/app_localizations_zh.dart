@@ -1400,6 +1400,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copyWebsite => '複製網站連結';
 
   @override
+  String get loginFailed => '登录失败，请重试。';
+
+  @override
+  String get loginApiNotConfigured => '此版本未配置 AnimeFlow API 签名。请使用已获授权的版本登录。';
+
+  @override
   String get loginSuccess => '登入成功';
 
   @override
@@ -4150,6 +4156,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get copyWebsite => '复制网站';
+
+  @override
+  String get loginFailed => '登录失败，请重试。';
+
+  @override
+  String get loginApiNotConfigured => '此版本未配置 AnimeFlow API 签名。请使用已获授权的版本登录。';
 
   @override
   String get loginSuccess => '登录成功';
@@ -6903,6 +6915,12 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
   String get copyWebsite => '複製網站連結';
 
   @override
+  String get loginFailed => '登入失敗，請重試。';
+
+  @override
+  String get loginApiNotConfigured => '此版本缺少 AnimeFlow API 簽章設定。請使用已獲授權的版本登入。';
+
+  @override
   String get loginSuccess => '登入成功';
 
   @override
@@ -9653,6 +9671,12 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
 
   @override
   String get copyWebsite => '複製網站連結';
+
+  @override
+  String get loginFailed => '登入失敗，請重試。';
+
+  @override
+  String get loginApiNotConfigured => '此版本缺少 AnimeFlow API 簽章設定。請使用已獲授權的版本登入。';
 
   @override
   String get loginSuccess => '登入成功';

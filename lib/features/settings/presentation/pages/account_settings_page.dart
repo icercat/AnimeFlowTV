@@ -1,3 +1,4 @@
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
 import 'package:anime_flow/features/auth/auth_api.dart';
 import 'dart:math' as math;
@@ -38,7 +39,7 @@ class _AccountSettingsPageState extends ConsumerState<AccountSettingsPage> {
   Future<void> _changePassword() async {
     final l10n = AppLocalizations.of(context);
     final controller = ref.read(accountControllerProvider);
-    final changed = await showSettingsDialog<bool>(
+    final changed = await showTvAwareDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (_) => ChangePasswordDialog(onSubmit: controller.changePassword),
@@ -50,7 +51,7 @@ class _AccountSettingsPageState extends ConsumerState<AccountSettingsPage> {
 
   Future<void> _confirmLogout() async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showSettingsDialog<bool>(
+    final confirmed = await showTvAwareDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.confirmLogout),
@@ -485,7 +486,7 @@ class _AccountSettingsPageState extends ConsumerState<AccountSettingsPage> {
             alignment: Alignment.centerRight,
             child: OutlinedButton.icon(
               onPressed: () async {
-                final confirmed = await showSettingsDialog<bool>(
+                final confirmed = await showTvAwareDialog<bool>(
                   context: context,
                   builder: (dialogContext) => AlertDialog(
                     title: Text(l10n.confirmUnbind),

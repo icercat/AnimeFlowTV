@@ -1,4 +1,4 @@
-import 'package:anime_flow/features/settings/presentation/widgets/settings_page_builder.dart';
+import 'package:anime_flow/shared/widgets/tv_controls.dart';
 import 'package:anime_flow/app/localization/app_localizations.dart';
 import 'package:anime_flow/core/cache/cache_usage_service.dart';
 import 'package:anime_flow/core/network/image/image_cache_service.dart';
@@ -39,7 +39,7 @@ class _CacheManagementCardState extends State<CacheManagementCard> {
     final selected = {..._selected};
     setState(() => _requested = true);
     try {
-      final confirmed = await showSettingsDialog<bool>(
+      final confirmed = await showTvAwareDialog<bool>(
           context: context,
           builder: (context) {
             final l10n = AppLocalizations.of(context);
