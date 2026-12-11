@@ -9,6 +9,17 @@ AnimeFlowTV 是 AnimeFlow 的 Android TV 適配版，沿用上游的播放器與
 
 未提供 AnimeFlow API 的 App ID 和 Secret 時，電視版會從 Bangumi 公開 API 讀取目前的每日放送、排名推薦、搜尋、番劇詳情與集數。AnimeFlow 帳號、收藏同步和其他透過上游伺服器提供的功能仍需要相應的服務及憑證。影片由上游播放器搭配既有或自訂的資料來源載入。
 
+## 安裝
+
+將 APK 複製到電視，從檔案管理器開啟安裝。也可以啟用 ADB 偵錯並連線後，在電腦執行：
+
+```sh
+adb devices
+adb -s SERIAL install -r PATH_TO_APK
+```
+
+將 `SERIAL` 換成 `adb devices` 顯示的電視序號，`PATH_TO_APK` 換成 APK 路徑。同一簽章的版本可覆蓋安裝並保留資料。一般版與上游測試版使用相同的套件名稱，安裝測試版前可以留存前一版 APK 以便回退。
+
 ## 建置
 
 使用 `pubspec.yaml` 指定的 Flutter 版本、JDK 21 和 Android SDK。32 位元 Android TV 使用 `armeabi-v7a`。若電視支援 64 位元，可改用 `android-arm64`。
