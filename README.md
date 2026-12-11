@@ -9,7 +9,25 @@
 [![Release](https://img.shields.io/github/v/release/openAnimeFlow/AnimeFlow)](https://github.com/openAnimeFlow/AnimeFlow/releases)
 </div>
 
-# AnimeFlow · 跨平台看番与追番客户端
+# AnimeFlowTV
+
+AnimeFlowTV 是 [AnimeFlow](https://github.com/openAnimeFlow/AnimeFlow) 的 Android TV 適配版，支援用遙控器瀏覽、搜尋、選集和控制播放。套件名稱 `io.github.icercat.animeflowtv`，可和 AnimeFlow 原版並存。
+
+## 在電視上使用
+
+- 用方向鍵在左側欄和內容區移動，按確認選取。
+- 進入搜尋後，按返回收起螢幕鍵盤，再按 **↓** 選搜尋紀錄、建議或結果。按確認可重新搜尋既有紀錄。
+- 播放時可用方向鍵操作倍速、畫面比例、選集和彈幕選單。焦點停在時間軸時，**↑／↓** 移動焦點，**←／→** 調整播放進度。
+- 每日放送、排行、搜尋和作品資訊可使用 Bangumi 公開資料。AnimeFlow 帳號登入與收藏同步需要上游授權的 API 簽章設定。
+
+32 位元電視和 64 位元電視的 APK 建置命令，以及完整操作方式，請見 [Android TV 使用與建置說明](docs/android-tv.md)。
+
+## 分支
+
+- [android-tv](https://github.com/icercat/AnimeFlowTV/tree/android-tv) 保留 TV 功能與修正。
+- [test/upstream-74749a9](https://github.com/icercat/AnimeFlowTV/tree/test/upstream-74749a9) 用於驗證較新的上游變更。
+
+## 上游 AnimeFlow
 
 AnimeFlow 是一款跨平台的看番软件、追番软件与动漫播放器。支持 Android、iOS、Windows、macOS 和 Linux，提供多数据源播放、弹幕、Anime4K 实时视频超分辨率、Bangumi 收藏同步和自定义爬虫配置。
 
@@ -314,7 +332,7 @@ Release 包输出目录：
 
 ## 📄 许可证
 
-本项目采用私有许可证，仅供学习和研究使用。
+本專案的授權條款請見 [LICENSE.txt](LICENSE.txt)。
 
 ## 🙏 致谢
 
@@ -331,7 +349,3 @@ Release 包输出目录：
 ---
 
 **注意**：本项目仅供学习交流使用，请遵守相关法律法规，尊重版权。
-
-## Android TV
-
-請參閱 [AnimeFlowTV 的遙控器操作與建置說明](docs/android-tv.md)。
